@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "PrimeStitch — Custom Made Wear Atelier",
+    name: "PrimeStitch",
     short_name: "PrimeStitch",
     description: "Precision custom-clothing platform for Nigerian made-to-measure tailoring with deadline tracking.",
     start_url: "/",
