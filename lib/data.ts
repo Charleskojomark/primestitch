@@ -120,7 +120,7 @@ export const INITIAL_DESIGNS: Design[] = [
         name: "Tropical High-Twist Gabardine",
         gsm: 260,
         weave: "Dense Gabardine",
-        description: "Wrinkle-immune and lightweight for daily commute between Victoria Island and Ikeja.",
+        description: "Wrinkle-immune and lightweight for daily workdays, business meetings, and outings.",
         priceModifier: 0,
         colors: ["#0B1528", "#475569", "#1A2232", "#0A5C36"],
       },
@@ -130,6 +130,44 @@ export const INITIAL_DESIGNS: Design[] = [
       { name: "Charcoal Weft", hex: "#1A2232" },
       { name: "Forest Emerald", hex: "#0A5C36" },
       { name: "Slate Blue", hex: "#475569" },
+    ],
+  },
+  {
+    id: "des-standard-shirt",
+    slug: "standard-custom-shirt",
+    name: "Standard Custom Shirt",
+    category: "Corporate",
+    startingPrice: 15000,
+    description: "Everyday working-class custom made shirt cut flush to your body measurements with crisp collar stiffeners, neat hems, and locked delivery date.",
+    heroImage: "/images/designs/shirt.svg",
+    imageAlt: "Standard custom made cotton dress shirt in crisp white and navy cut flush to measurement with neat buttonholes and collar.",
+    imageDimensions: "1200 × 1600 px (3:4)",
+    standardLeadDays: 5,
+    featured: true,
+    fabrics: [
+      {
+        id: "fab-aba-poplin",
+        name: "Crisp Cotton Poplin",
+        gsm: 155,
+        weave: "Smooth Plain Cotton",
+        description: "Breathable everyday workwear cotton tailored for Nigerian weather with clean collar structure.",
+        priceModifier: 0,
+        colors: ["#FFFFFF", "#F1F5F9", "#0B1528"],
+      },
+      {
+        id: "fab-oxford-upgrade",
+        name: "Pinpoint Oxford Cotton",
+        gsm: 175,
+        weave: "2-Ply Pinpoint Oxford",
+        description: "Heavier executive cotton weave for formal presentations and church wear.",
+        priceModifier: 10000,
+        colors: ["#FFFFFF", "#0B1528", "#475569"],
+      },
+    ],
+    availableColors: [
+      { name: "Atelier Optic White", hex: "#FFFFFF" },
+      { name: "Ice Blue Weft", hex: "#F1F5F9" },
+      { name: "Atelier Midnight", hex: "#0B1528" },
     ],
   },
   {
@@ -143,23 +181,23 @@ export const INITIAL_DESIGNS: Design[] = [
     imageAlt: "Safari native two-piece set in charcoal Italian wool-cashmere with pick-stitched lapels, horn buttons, and precise trouser break.",
     imageDimensions: "1200 × 1600 px (3:4)",
     standardLeadDays: 7,
-    featured: true,
+    featured: false,
     fabrics: [
       {
         id: "fab-british-wool",
-        name: "Savile Pure Worsted Wool 150s",
+        name: "Pure Worsted Suiting Wool 150s",
         gsm: 320,
         weave: "Plain Weave Super 150s",
-        description: "Imported Yorkshire mills wool, perfectly balanced for air-conditioned boardrooms and tropical heat.",
+        description: "Structured fine worsted wool balanced for boardrooms and tropical heat.",
         priceModifier: 45000,
         colors: ["#0B1528", "#1A2232", "#475569"],
       },
       {
         id: "fab-summer-linen",
-        name: "Irish Heavyweight Linen",
+        name: "Heavyweight Tailoring Linen",
         gsm: 280,
         weave: "Crisp Plain Weave",
-        description: "Bespoke destination wedding fabric that softens with age while maintaining structured shoulder line.",
+        description: "Custom made celebration fabric that softens with age while holding a clean shoulder line.",
         priceModifier: 20000,
         colors: ["#FFFFFF", "#F8FAFC", "#C28B28"],
       },
@@ -234,7 +272,7 @@ export const INITIAL_DESIGNS: Design[] = [
     name: "Celebration Aso Ebi Ensemble",
     category: "Events",
     startingPrice: 78000,
-    description: "Designed for synchronized group orders of 20+ pieces. Coordinated pattern cutting ensures precise silhouette harmony across family groups.",
+    description: "Designed for synchronized group orders of 5 to 20+ pieces. Coordinated pattern cutting ensures precise fit harmony across office teams and family groups.",
     heroImage: "/images/designs/aso-ebi.svg",
     imageAlt: "Celebration Aso Ebi ensemble in champagne brass heavy silk crepe and organza, styled for Nigerian wedding ceremonies and coordinated family groups.",
     imageDimensions: "1200 × 1600 px (3:4)",
@@ -294,14 +332,14 @@ export const INITIAL_TAILORS: Tailor[] = [
     name: "Master Tunde Adeleke",
     email: "tunde.adeleke@primestitch.com",
     area: "Aba Master Atelier (Factory Road)",
-    specialty: "Bespoke Suiting & Agbada Architecture",
+    specialty: "Custom Suiting & Agbada Architecture",
     currentWorkload: 8,
     maxCapacity: 12,
     avatar: "/images/tailors/tl-tunde.svg",
     avatarAlt: "Close-up portrait of Master Tailor Tunde Adeleke at his cutting bench in the Aba Factory Road atelier with brass tailoring shears and measuring tape",
     avatarDimensions: "600 × 600 px (1:1)",
     rating: 4.9,
-    phone: "+234 803 492 8110",
+    phone: "+234 916 330 3395",
   },
   {
     id: "tl-02",
@@ -390,9 +428,9 @@ export const INITIAL_MEASURERS: Measurer[] = [
     id: "ms-03",
     name: "Zainab Alabi",
     email: "zainab.alabi@primestitch.com",
-    area: "Lagos & Western Dispatch",
+    area: "Aba, Abia & South East Dispatch",
     avatar: "/images/measurers/ms-zainab.svg",
-    avatarAlt: "Portrait of Mobile Fitter Zainab Alabi holding cloth measuring tape on doorstep fitting in Lagos",
+    avatarAlt: "Portrait of Mobile Fitter Zainab Alabi holding cloth measuring tape on doorstep fitting in Aba",
     avatarDimensions: "600 × 600 px (1:1)",
     phone: "+234 818 200 9314",
     rating: 4.85,
@@ -408,7 +446,7 @@ export const INITIAL_ORDERS: Order[] = [
     "customerEmail": "ifeoma.favour@gmail.com",
     "deliveryAddress": "7 Brass Street, off Aba-Owerri Road, Aba, Abia State",
     "deliveryArea": "Aba North, Abia",
-    "notes": "Order received today. Bespoke tailored female Senator kaftan suit. 60% deposit paid. Entering cutting preparation.",
+    "notes": "Order received today. Custom tailored female Senator kaftan suit. 60% deposit paid. Entering cutting preparation.",
     "items": [
       {
         "designId": "des-kaftan-01",
@@ -449,7 +487,7 @@ export const INITIAL_ORDERS: Order[] = [
       {
         "stage": "Received",
         "timestamp": "3 Nov, 19:30",
-        "note": "Order placed online via bespoke catalogue. ₦45,000 commitment deposit verified. Pattern drafting queue entry logged.",
+        "note": "Order placed online via custom made catalogue. ₦45,000 commitment deposit verified. Pattern drafting queue entry logged.",
         "actorName": "Master Atelier"
       }
     ]
@@ -461,7 +499,7 @@ export const INITIAL_ORDERS: Order[] = [
     "customerEmail": "senator.anyanwu@nass.gov.ng",
     "deliveryAddress": "Plot 8, Osisioma Industrial Layout, Express Junction, Aba, Abia State",
     "deliveryArea": "Osisioma, Abia",
-    "notes": "Senator Kenneth's bespoke Senator suit is finished; hand-stitched cuffs and pocket welts done. About to enter Quality Check.",
+    "notes": "Senator Kenneth's custom made Senator suit is finished; hand-stitched cuffs and pocket welts done. About to enter Quality Check.",
     "items": [
       {
         "designId": "des-senator-01",
@@ -538,7 +576,7 @@ export const INITIAL_ORDERS: Order[] = [
     "customerEmail": "senator.nwosu@nass.gov.ng",
     "deliveryAddress": "19 Faulks Road, Near Ariaria International Market, Aba, Abia State",
     "deliveryArea": "Aba South, Abia",
-    "notes": "Senator Chinedu's bespoke Senator suit passed finishing stage. Currently in Review on Master Quality Check bench for final steam pressing and spec sheet audit.",
+    "notes": "Senator Chinedu's custom made Senator suit passed finishing stage. Currently in Review on Master Quality Check bench for final steam pressing and spec sheet audit.",
     "items": [
       {
         "designId": "des-senator-01",
@@ -698,11 +736,11 @@ export const INITIAL_ORDERS: Order[] = [
     "customerEmail": "uche.onyema@heritagegroup.ng",
     "deliveryAddress": "Intellectual Giants School, Uratta Road, Aba, Abia State",
     "deliveryArea": "Aba North, Abia",
-    "notes": "4 bespoke long-sleeve shirts in Egyptian Cotton with monogrammed cuffs. Delivered on 30th Oct to Intellectual Giants School, Uratta Road, Aba.",
+    "notes": "4 custom made long-sleeve shirts in Egyptian Cotton with monogrammed cuffs. Delivered on 30th Oct to Intellectual Giants School, Uratta Road, Aba.",
     "items": [
       {
         "designId": "des-shirt-01",
-        "designName": "Bespoke Luxury Dress Shirts (4-Pack)",
+        "designName": "Custom Luxury Dress Shirts (4-Pack)",
         "fabricId": "fab-cotton-egyptian",
         "fabricName": "Pure Egyptian Giza Cotton (220 GSM)",
         "colorName": "Crisp White & Sky Chambray",
@@ -739,7 +777,7 @@ export const INITIAL_ORDERS: Order[] = [
       {
         "stage": "Received",
         "timestamp": "21 Oct, 10:00",
-        "note": "Order confirmed for 4 bespoke shirts with cuff monogram 'U.O.' 100% upfront payment received.",
+        "note": "Order confirmed for 4 custom made shirts with cuff monogram 'U.O.' 100% upfront payment received.",
         "actorName": "Master Atelier"
       },
       {
@@ -1006,7 +1044,7 @@ export const INITIAL_MEDIA_ASSETS: MediaAsset[] = [
     alt: "Close-up portrait of Master Tailor Tunde Adeleke at his cutting bench in the Aba Factory Road atelier with brass tailoring shears and measuring tape",
     defaultUrl: "/images/tailors/tl-tunde.svg",
     defaultAlt: "Close-up portrait of Master Tailor Tunde Adeleke at his cutting bench in the Aba Factory Road atelier with brass tailoring shears and measuring tape",
-    notes: "Factory Road, Aba Atelier. Bespoke Suiting & Agbada Architecture specialist.",
+    notes: "Factory Road, Aba Atelier. Custom Suiting & Agbada Architecture specialist.",
   },
   {
     id: "tl-02",
@@ -1087,10 +1125,10 @@ export const INITIAL_MEDIA_ASSETS: MediaAsset[] = [
     aspectRatio: "1/1",
     dimensions: "600 × 600 px",
     url: "/images/measurers/ms-zainab.svg",
-    alt: "Portrait of Mobile Fitter Zainab Alabi holding cloth measuring tape on doorstep fitting in Lagos",
+    alt: "Portrait of Mobile Fitter Zainab Alabi holding cloth measuring tape on doorstep fitting in Aba",
     defaultUrl: "/images/measurers/ms-zainab.svg",
-    defaultAlt: "Portrait of Mobile Fitter Zainab Alabi holding cloth measuring tape on doorstep fitting in Lagos",
-    notes: "Western hub mobile fitter serving Lagos corporate and VIP client fittings.",
+    defaultAlt: "Portrait of Mobile Fitter Zainab Alabi holding cloth measuring tape on doorstep fitting in Aba",
+    notes: "Aba & South East mobile fitter serving corporate and group client fittings.",
   },
 
   // Section 3: Fabric Swatches & Textures (1:1 Square)
@@ -1271,9 +1309,9 @@ export const INITIAL_MEDIA_ASSETS: MediaAsset[] = [
     aspectRatio: "16/9",
     dimensions: "1600 × 900 px",
     url: "/images/stages/stage-07-ready.svg",
-    alt: "Completed bespoke kaftan hand-steamed and encased in breathable zippered PrimeStitch garment bag",
+    alt: "Completed custom made kaftan hand-steamed and encased in breathable zippered PrimeStitch garment bag",
     defaultUrl: "/images/stages/stage-07-ready.svg",
-    defaultAlt: "Completed bespoke kaftan hand-steamed and encased in breathable zippered PrimeStitch garment bag",
+    defaultAlt: "Completed custom made kaftan hand-steamed and encased in breathable zippered PrimeStitch garment bag",
     notes: "Hand-steamed under heavy iron press and encased in breathable garment travel bag.",
   },
   {
@@ -1295,9 +1333,9 @@ export const INITIAL_MEDIA_ASSETS: MediaAsset[] = [
     aspectRatio: "16/9",
     dimensions: "1600 × 900 px",
     url: "/images/stages/stage-09-delivered.svg",
-    alt: "Customer receiving unboxed bespoke outfit in pristine condition at their doorstep within SLA deadline",
+    alt: "Customer receiving unboxed custom made outfit in pristine condition at their doorstep within SLA deadline",
     defaultUrl: "/images/stages/stage-09-delivered.svg",
-    defaultAlt: "Customer receiving unboxed bespoke outfit in pristine condition at their doorstep within SLA deadline",
+    defaultAlt: "Customer receiving unboxed custom made outfit in pristine condition at their doorstep within SLA deadline",
     notes: "Customer doorstep delivery verified within locked SLA deadline.",
   },
 

@@ -127,7 +127,7 @@ export default async function Image() {
               lineHeight: 1.45,
             }}
           >
-            Precision made-to-measure Nigerian native wear and bespoke tailoring.
+            Precision custom made Nigerian native wear and tailored shirts.
             Every garment locked with a firm delivery guarantee and 9-stage live artisan tracking.
           </div>
         </div>

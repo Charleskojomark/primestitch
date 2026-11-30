@@ -130,16 +130,25 @@ export interface OrderItem {
   measurementMethod: "self" | "booked_measurer" | "saved_profile";
 }
 
+export interface OrderCostBreakdown {
+  fabricCost: number;
+  sewingCost: number;
+  finishingCost: number;
+  otherCost: number;
+  notes?: string;
+}
+
 export interface Order {
-  id: string; // e.g. #PS-8492
+  id: string; // e.g. #PS-8455
   customerName: string;
   customerPhone: string;
   customerEmail: string;
   deliveryAddress: string;
-  deliveryArea: string; // e.g. "Ikeja, Lagos"
+  deliveryArea: string; // e.g. "Brass Junction, Aba"
   eventDate?: string;
   notes?: string;
   referencePhotoUrl?: string;
+  costBreakdown?: OrderCostBreakdown;
 
   items: OrderItem[];
   status: Stage;

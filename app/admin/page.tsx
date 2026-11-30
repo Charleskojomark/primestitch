@@ -97,7 +97,7 @@ export default function AdminDashboardPage() {
             {orders.filter((o) => o.status !== "Delivered").length}
           </div>
           <span className="text-[10px] sm:text-[11px] text-text-muted font-mono block truncate">
-            Across 5 master benches
+            Across {tailors.length} shop benches
           </span>
         </Card>
 

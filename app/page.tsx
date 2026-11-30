@@ -23,28 +23,35 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { DeliveryBanner } from "@/components/ui/DeliveryBanner";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { STAGES } from "@/lib/types";
 
 export default function HomePage() {
   const { designs, orders } = usePrimeStitch();
   const [calculatorDays, setCalculatorDays] = useState(7);
 
-  // Sample order for live hero teaser (shows real order if placed, or active atelier demo)
-  const teaserOrder = orders.find((o) => o.id === "#PS-8492") || orders[0] || {
-    id: "#PS-8492",
-    customerName: "Chidi Okafor",
-    guaranteedDeliveryDate: new Date(Date.now() + 6 * 86400000).toISOString(),
-    status: "Basting & First Stitch",
-    assignedTailorName: "Mazi Obinna K.",
-    items: [
-      {
-        designName: "Classic Senator Suit",
-        fabricName: "Midnight Navy Super 160s Wool",
-        colorName: "Midnight Navy",
-        quantity: 1,
-        unitPrice: 58000,
-      },
-    ],
-  };
+  // Sample order for live hero teaser (prefers mid-pipeline order or first active order)
+  const teaserOrder =
+    orders.find((o) => o.id === "#PS-8355") ||
+    orders.find((o) => o.id === "#PS-8362") ||
+    orders[0] || {
+      id: "#PS-8355",
+      customerName: "Senator Chinedu Nwosu",
+      guaranteedDeliveryDate: new Date(Date.now() + 6 * 86400000).toISOString(),
+      status: "Quality check",
+      assignedTailorName: "Musa Danjuma",
+      items: [
+        {
+          designName: "Classic Senator 2-Piece",
+          fabricName: "Super 140s Cashmere Wool (320 GSM)",
+          colorName: "Charcoal Onyx",
+          quantity: 1,
+          unitPrice: 85000,
+        },
+      ],
+    };
+  const teaserStageIdx = Math.max(0, STAGES.indexOf(teaserOrder.status as any));
+  const teaserStageNum = teaserStageIdx + 1;
+  const teaserProgressPct = Math.round((teaserStageNum / STAGES.length) * 100);
   const calculatedPromise = calculateGuaranteedDelivery(calculatorDays);
 
   return (
@@ -140,13 +147,16 @@ export default function HomePage() {
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="text-text-muted">Current Production Stage:</span>
                       <span className="font-bold text-accent-emerald uppercase bg-accent-emerald/10 px-2 py-0.5 rounded-sm">
-                        Stage 4: {teaserOrder.status}
+                        Stage {teaserStageNum}: {teaserOrder.status}
                       </span>
                     </div>
 
                     {/* Progress Bar with basting seam effect */}
                     <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden relative">
-                      <div className="bg-accent-emerald h-full w-[44%] rounded-full" />
+                      <div
+                        className="bg-accent-emerald h-full rounded-full transition-all duration-300"
+                        style={{ width: `${teaserProgressPct}%` }}
+                      />
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] text-text-muted">
@@ -372,7 +382,7 @@ export default function HomePage() {
                 <div className="relative">
                   <PlaceholderImage
                     src={design.heroImage}
-                    alt={design.imageAlt || `${design.name} bespoke garment silhouette`}
+                    alt={design.imageAlt || `${design.name} custom made garment silhouette`}
                     aspectRatio="3/4"
                     label={design.name}
                     dimensionsBadge={design.imageDimensions || "1200 × 1600 px (3:4)"}
@@ -416,24 +426,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. BULK & ASO EBI SECTION (20+ Pieces) */}
+      {/* 5. BULK & ASO EBI SECTION (5 to 20+ Pieces) */}
       <section className="max-w-7xl mx-auto px-4">
         <div className="bg-surface-card rounded-md border-2 border-border-seam p-6 md:p-10 relative overflow-hidden shadow-card">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-4">
               <div className="flex items-center gap-2">
                 <Badge variant="brass" size="sm">
-                  GROUPS & CELEBRATIONS
+                  GROUPS &amp; CORPORATE
                 </Badge>
-                <span className="text-xs font-mono text-text-muted">20+ PIECES SYNCHRONIZED</span>
+                <span className="text-xs font-mono text-text-muted">5 TO 20+ PIECES SYNCHRONIZED</span>
               </div>
 
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-primary">
-                Aso Ebi & Corporate Uniforms with Zero Tears.
+                Aso Ebi &amp; Office Shirt Orders with Zero Tears.
               </h2>
 
               <p className="text-sm text-text-muted leading-relaxed max-w-2xl text-pretty">
-                Bridal trains, groomsmen, chieftaincy titles, and corporate bank branches.
+                Bridal trains, groomsmen, chieftaincy titles, schools, and Aba corporate offices.
                 We coordinate individual fittings for every member, track measurements on a
                 shared roster matrix, and deliver all pieces on one synchronized date.
               </p>
@@ -445,7 +455,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center gap-2 text-primary">
                   <CheckCircle className="w-4 h-4 text-accent-emerald shrink-0" />
-                  <span>Doorstep Fitting Session</span>
+                  <span>Doorstep Fitting in Aba</span>
                 </div>
                 <div className="flex items-center gap-2 text-primary">
                   <CheckCircle className="w-4 h-4 text-accent-emerald shrink-0" />
@@ -459,7 +469,7 @@ export default function HomePage() {
                     Open Bulk Roster Form
                   </Button>
                 </Link>
-                <WhatsAppButton label="Discuss Wedding Timeline" className="w-full sm:w-auto" />
+                <WhatsAppButton label="Discuss Group Timeline" className="w-full sm:w-auto" />
               </div>
             </div>
 
@@ -469,23 +479,52 @@ export default function HomePage() {
               </span>
               <div className="space-y-2 text-xs font-mono">
                 <div className="flex items-center justify-between p-2 bg-surface-card rounded-sm border border-border-subtle">
-                  <span>Groomsman 1 (Lekki)</span>
+                  <span>Groomsman 1 (Factory Rd, Aba)</span>
                   <span className="text-accent-emerald font-bold">Confirmed</span>
                 </div>
                 <div className="flex items-center justify-between p-2 bg-surface-card rounded-sm border border-border-subtle">
-                  <span>Groomsman 2 (Ikeja)</span>
+                  <span>Groomsman 2 (Brass Jct, Aba)</span>
                   <span className="text-accent-emerald font-bold">Confirmed</span>
                 </div>
                 <div className="flex items-center justify-between p-2 bg-surface-card rounded-sm border border-border-subtle">
-                  <span>Groomsman 3 (Yaba)</span>
-                  <span className="text-amber-600 font-bold">Booked 29 Oct</span>
+                  <span>Groomsman 3 (Osisioma, Aba)</span>
+                  <span className="text-amber-600 font-bold">Measurement Booked</span>
                 </div>
               </div>
               <p className="text-[11px] text-text-muted">
-                One master delivery deadline: Saturday, 28 Nov 2026.
+                One master delivery deadline for every batch.
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 5B. MINI FASHION ACADEMY & QUALITY DISCIPLINE */}
+      <section className="max-w-7xl mx-auto px-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="p-6 space-y-3 border-l-4 border-l-secondary bg-surface-card">
+            <Badge variant="brass" size="sm">
+              YOUTH TRAINING &amp; CAPACITY
+            </Badge>
+            <h3 className="text-xl font-bold font-display text-primary">
+              PrimeStitch Mini Fashion Academy (Aba)
+            </h3>
+            <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+              Alongside daily client orders, we train young fashion designers in Aba inside our active workshop. Trainees learn clean pattern drafting, seam construction, and digital stage discipline before stepping up to paid shirt production.
+            </p>
+          </Card>
+
+          <Card className="p-6 space-y-3 border-l-4 border-l-accent-emerald bg-surface-card">
+            <Badge variant="verified" size="sm">
+              VERIFIED PAYMENT &amp; DELIVERY POLICY
+            </Badge>
+            <h3 className="text-xl font-bold font-display text-primary">
+              60% Commitment Deposit · 40% Balance on Readiness
+            </h3>
+            <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+              Every custom made outfit starts with 60% upfront to secure exact fabric and assign a bench tailor immediately. The remaining 40% is paid once your garment passes our final quality inspection.
+            </p>
+          </Card>
         </div>
       </section>
 

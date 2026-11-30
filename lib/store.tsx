@@ -11,6 +11,7 @@ import {
   Stage,
   MeasurementSet,
   OrderItem,
+  OrderCostBreakdown,
   STAGES,
   MediaAsset,
 } from "./types";
@@ -93,6 +94,7 @@ interface PrimeStitchContextType {
     nextTailorId?: string
   ) => void;
   assignTailorToOrder: (orderId: string, tailorId: string) => void;
+  updateOrderCosts: (orderId: string, costBreakdown: OrderCostBreakdown) => void;
   createBooking: (booking: Partial<MeasurementBooking>) => MeasurementBooking;
   updateBooking: (id: string, updates: Partial<MeasurementBooking>) => void;
   createBulkRequest: (req: Partial<BulkOrderRequest>) => BulkOrderRequest;
@@ -546,6 +548,14 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
     }).catch((err) => console.warn("Failed to persist tailor assignment to Neon DB", err));
   };
 
+  const updateOrderCosts = (orderId: string, costBreakdown: OrderCostBreakdown) => {
+    setOrders((prev) =>
+      prev.map((ord) =>
+        ord.id === orderId ? { ...ord, costBreakdown } : ord
+      )
+    );
+  };
+
   const createBooking = (bookingData: Partial<MeasurementBooking>): MeasurementBooking => {
     const bookingNum = Math.floor(100 + Math.random() * 900);
     const newBooking: MeasurementBooking = {
@@ -554,7 +564,7 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
       customerPhone: bookingData.customerPhone || "+234 800 000 0000",
       venueType: bookingData.venueType || "home",
       address: bookingData.address || "Doorstep Address, Nigeria",
-      area: bookingData.area || "Lekki Phase 1",
+      area: bookingData.area || "Aba, Abia State",
       date: bookingData.date || new Date().toISOString().split("T")[0],
       timeSlot: bookingData.timeSlot || "11:00 AM - 12:30 PM",
       sessionFee: bookingData.sessionFee ?? 5000,
@@ -863,6 +873,7 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
         createOrderFromDraft,
         updateOrderStatus,
         assignTailorToOrder,
+        updateOrderCosts,
         createBooking,
         updateBooking,
         createBulkRequest,

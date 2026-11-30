@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ShieldCheck, Clock, Scissors, ArrowLeft, CheckCircle, Scale, AlertCircle } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | PrimeStitch Nigerian Bespoke Atelier",
+  title: "Terms of Service | PrimeStitch Custom Made Wear Atelier",
   description:
     "PrimeStitch Terms of Service: Locked delivery date guarantees, 60/40 payment terms, measurement intake standards, fit guarantee, and Nigerian tailoring policies.",
 };
@@ -38,7 +38,7 @@ export default function TermsPage() {
           Terms of Service & Craft Guarantee
         </h1>
         <p className="text-sm sm:text-base text-text-muted leading-relaxed">
-          Welcome to PrimeStitch. By commissioning bespoke garments or accessing our 9-stage tracking platform, you enter into a legally binding agreement governed by Nigerian law and the operational terms below.
+          Welcome to PrimeStitch by Favvybillionz Luxe. By commissioning custom made garments or accessing our 9-stage tracking platform, you enter into a legally binding agreement governed by Nigerian law and the operational terms below.
         </p>
       </div>
 
@@ -67,10 +67,10 @@ export default function TermsPage() {
             <h2>Atelier Operations & Master Cutting</h2>
           </div>
           <p>
-            PrimeStitch operates from Aba, Abia State—the historic hub of Nigerian textile craftsmanship and industrial tailoring—with nationwide logistics hubs serving Lagos, Abuja, Port Harcourt, and all 36 states. Every garment commissioned through our service is handcrafted by a dedicated master tailor assigned to your specific fit profile.
+            PrimeStitch operates from Aba, Abia State, serving working professionals and organizations in Aba with dispatch across Abia State, the South East, and nationwide. Every garment commissioned through our service is handcrafted by our coordinated workshop team assigned to your specific fit profile.
           </p>
           <p>
-            We specialize in bespoke Nigerian ceremonial and executive menswear and womenswear, including Senator sets, Royal Kaftans, Isiagu tunics, contemporary native wear, and corporate outfits.
+            We specialize in custom made Nigerian ceremonial, corporate, and executive menswear and womenswear, including Senator sets, Royal Kaftans, Isiagu tunics, corporate shirts, and native wear.
           </p>
         </Card>
 
@@ -136,7 +136,7 @@ export default function TermsPage() {
           </p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
-              <strong>60% Bespoke Commitment Deposit:</strong> Payable at checkout to allocate bench time, procure premium fabrics, and commence pattern drafting.
+              <strong>60% Commitment Deposit:</strong> Payable before cutting starts to allocate bench time, procure fabrics, and start pattern drafting.
             </li>
             <li>
               <strong>40% Completion Balance:</strong> Due upon Stage 6 (Quality Inspection Pass) with high-definition artisan bench photos prior to dispatch.
@@ -157,10 +157,10 @@ export default function TermsPage() {
             <h2>Alterations & Free Fit Guarantee</h2>
           </div>
           <p>
-            Every bespoke outfit includes our <strong>14-Day Free Fit Adjustment Guarantee</strong>. If your garment arrives and deviates from your confirmed measurements by more than 1.5 cm, PrimeStitch will adjust the seams at zero labor cost to you.
+            Every custom made outfit includes our <strong>14-Day Free Fit Adjustment Guarantee</strong>. If your garment arrives and deviates from your confirmed measurements by more than 1.5 cm, PrimeStitch will adjust the seams at zero labor cost to you.
           </p>
           <p className="text-xs text-text-muted">
-            In metropolitan hubs (Lagos, Abuja, Port Harcourt, Aba), our courier rider can collect the outfit directly from your address for immediate bench adjustment.
+            Inside Aba and nearby South East hubs, our courier rider can collect the outfit directly from your address for immediate adjustment.
           </p>
         </Card>
 
@@ -168,7 +168,7 @@ export default function TermsPage() {
         <Card className="p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-2 text-primary font-bold text-lg font-display">
             <span className="w-6 h-6 rounded-sm bg-primary text-white text-xs flex items-center justify-center font-mono">6</span>
-            <h2>Aso Ebi & Ceremonial Group Orders (20+ Pieces)</h2>
+            <h2>Aso Ebi, Church &amp; Office Group Orders (5+ Pieces)</h2>
           </div>
           <p>
             For weddings, coronation ceremonies, and corporate uniform contracts:

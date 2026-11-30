@@ -24,7 +24,7 @@ import { STAGES, Stage } from "@/lib/types";
 
 export default function AdminOrderDetailPage() {
   const params = useParams();
-  const { orders, tailors, updateOrderStatus, assignTailorToOrder } = usePrimeStitch();
+  const { orders, tailors, updateOrderStatus, assignTailorToOrder, updateOrderCosts } = usePrimeStitch();
 
   const decodedId = decodeURIComponent(params.id as string);
   const targetId = decodedId.startsWith("#") ? decodedId : `#${decodedId}`;
@@ -34,6 +34,11 @@ export default function AdminOrderDetailPage() {
   const [selectedTailor, setSelectedTailor] = useState(order?.assignedTailorId || tailors[0]?.id || "");
   const [stageNote, setStageNote] = useState("");
   const [successToast, setSuccessToast] = useState("");
+  const [fabricCost, setFabricCost] = useState(String(order?.costBreakdown?.fabricCost ?? 4500));
+  const [sewingCost, setSewingCost] = useState(String(order?.costBreakdown?.sewingCost ?? 3000));
+  const [finishingCost, setFinishingCost] = useState(String(order?.costBreakdown?.finishingCost ?? 700));
+  const [otherCost, setOtherCost] = useState(String(order?.costBreakdown?.otherCost ?? 1800));
+  const [costNotes, setCostNotes] = useState(order?.costBreakdown?.notes || "");
 
   if (!order) {
     return (
@@ -65,6 +70,26 @@ export default function AdminOrderDetailPage() {
     assignTailorToOrder(order.id, selectedTailor);
     const t = tailors.find((tl) => tl.id === selectedTailor);
     setSuccessToast(`Order reassigned to ${t?.name}`);
+    setTimeout(() => setSuccessToast(""), 3000);
+  };
+
+  const parsedVariableCost =
+    (Number(fabricCost) || 0) +
+    (Number(sewingCost) || 0) +
+    (Number(finishingCost) || 0) +
+    (Number(otherCost) || 0);
+  const orderContribution = (order.totalAmount || 0) - parsedVariableCost;
+
+  const handleSaveCosts = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateOrderCosts(order.id, {
+      fabricCost: Number(fabricCost) || 0,
+      sewingCost: Number(sewingCost) || 0,
+      finishingCost: Number(finishingCost) || 0,
+      otherCost: Number(otherCost) || 0,
+      notes: costNotes.trim(),
+    });
+    setSuccessToast(`Unit costs saved for ${order.id}`);
     setTimeout(() => setSuccessToast(""), 3000);
   };
 
@@ -258,6 +283,87 @@ export default function AdminOrderDetailPage() {
                 </div>
               ))}
             </div>
+          </Card>
+
+          {/* Variable Cost & Profit Tracker */}
+          <Card className="p-6 space-y-4">
+            <h2 className="text-sm font-bold font-mono uppercase tracking-wider text-primary border-b border-border-subtle pb-2">
+              Order Unit Cost &amp; Contribution Log
+            </h2>
+
+            <form onSubmit={handleSaveCosts} className="space-y-3 text-xs font-mono">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <label className="text-text-muted text-[10px] block">FABRIC &amp; INPUTS (₦)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={fabricCost}
+                    onChange={(e) => setFabricCost(e.target.value)}
+                    className="w-full h-9 px-2.5 border border-border-seam rounded-sm bg-surface-card tabular-nums"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-text-muted text-[10px] block">CUTTING &amp; SEWING (₦)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={sewingCost}
+                    onChange={(e) => setSewingCost(e.target.value)}
+                    className="w-full h-9 px-2.5 border border-border-seam rounded-sm bg-surface-card tabular-nums"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-text-muted text-[10px] block">OUTSIDE FINISHING (₦)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={finishingCost}
+                    onChange={(e) => setFinishingCost(e.target.value)}
+                    className="w-full h-9 px-2.5 border border-border-seam rounded-sm bg-surface-card tabular-nums"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-text-muted text-[10px] block">POWER / TRANSPORT / FEES (₦)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={otherCost}
+                    onChange={(e) => setOtherCost(e.target.value)}
+                    className="w-full h-9 px-2.5 border border-border-seam rounded-sm bg-surface-card tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <input
+                type="text"
+                value={costNotes}
+                onChange={(e) => setCostNotes(e.target.value)}
+                placeholder="Optional receipt note (e.g. Ariaria fabric receipt)"
+                className="w-full h-9 px-2.5 border border-border-seam rounded-sm bg-surface-card text-xs"
+              />
+
+              <div className="p-3 bg-surface-muted rounded-sm border border-border-subtle space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-text-muted">Order Selling Price:</span>
+                  <strong className="text-primary tabular-nums">{formatNaira(order.totalAmount || 0)}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-text-muted">Total Variable Cost:</span>
+                  <strong className="text-error tabular-nums">{formatNaira(parsedVariableCost)}</strong>
+                </div>
+                <div className="flex justify-between pt-1 border-t border-border-subtle">
+                  <span className="text-primary font-bold">Order Contribution:</span>
+                  <strong className="text-accent-emerald font-bold tabular-nums">
+                    {formatNaira(orderContribution)}
+                  </strong>
+                </div>
+              </div>
+
+              <Button type="submit" variant="primary" size="sm" className="w-full">
+                Save Order Cost Record
+              </Button>
+            </form>
           </Card>
         </div>
       </div>

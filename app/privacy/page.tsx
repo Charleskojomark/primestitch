@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Lock, ShieldCheck, Eye, Database, ArrowLeft, Mail, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | PrimeStitch Nigerian Bespoke Atelier",
+  title: "Privacy Policy | PrimeStitch Custom Made Wear Atelier",
   description:
     "PrimeStitch Privacy Policy: How we protect your anatomical body measurements, contact details, payment information, and digital fit profile under the Nigeria Data Protection Act (NDPA).",
 };
@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy & Data Protection
         </h1>
         <p className="text-sm sm:text-base text-text-muted leading-relaxed">
-          PrimeStitch Atelier Nigeria Ltd ("PrimeStitch", "we", "our") is committed to protecting your privacy, anatomical measurements, and personal data in strict compliance with the <strong>Nigeria Data Protection Act (NDPA) 2023</strong> and international data protection standards.
+          PrimeStitch by Favvybillionz Luxe ("PrimeStitch", "we", "our") is committed to protecting your privacy, anatomical measurements, and personal data in strict compliance with the <strong>Nigeria Data Protection Act (NDPA) 2023</strong> and international data protection standards.
         </p>
       </div>
 
@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
             <h2>Information We Collect</h2>
           </div>
           <p>
-            To craft precision bespoke outfits and synchronize door delivery, we collect the following categories of data:
+            To craft precision custom made outfits and synchronize door delivery, we collect the following categories of data:
           </p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
@@ -163,10 +163,10 @@ export default function PrivacyPolicyPage() {
             For any inquiries, requests to exercise your data rights, or questions regarding this Privacy Policy, please contact our Data Protection Desk:
           </p>
           <div className="p-4 bg-surface-muted rounded-sm space-y-2 text-xs font-mono">
-            <div><strong>Entity:</strong> PrimeStitch Atelier Nigeria Ltd</div>
-            <div><strong>Location:</strong> Aba Commercial Atelier, Abia State, Nigeria</div>
-            <div><strong>Email:</strong> privacy@primestitch.ng / legal@primestitch.ng</div>
-            <div><strong>WhatsApp Concierge:</strong> +234 803 492 8110</div>
+            <div><strong>Entity:</strong> PrimeStitch by Favvybillionz Luxe</div>
+            <div><strong>Location:</strong> Aba, Abia State, Nigeria</div>
+            <div><strong>Email:</strong> primestitch@favvybillionz.studio</div>
+            <div><strong>WhatsApp &amp; Phone:</strong> +234 916 330 3395 / +234 708 236 7382</div>
           </div>
         </Card>
       </div>

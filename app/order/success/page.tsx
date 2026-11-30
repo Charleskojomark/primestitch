@@ -23,14 +23,14 @@ import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 
 function SuccessContent() {
   const searchParams = useSearchParams();
-  const orderId = searchParams.get("orderId") || "#PS-8492";
+  const orderId = searchParams.get("orderId") || "#PS-8455";
   const { orders } = usePrimeStitch();
 
   const fallbackOrder = {
     id: orderId,
     customerName: "Patron",
     guaranteedDeliveryDate: new Date(Date.now() + 7 * 86400000).toISOString(),
-    items: [{ designName: "Bespoke Made-to-Measure Garment", fabricName: "Selected Fabric" }],
+    items: [{ designName: "Custom Made Garment", fabricName: "Selected Fabric" }],
     totalAmount: 0,
     paymentStatus: "deposit_paid" as const,
   };
@@ -57,7 +57,7 @@ function SuccessContent() {
             Order Authorized • {order.id}
           </Badge>
           <h1 className="text-3xl sm:text-4xl font-extrabold font-display text-primary tracking-tight">
-            Your Bespoke Order is Locked In
+            Your Custom Made Order is Locked In
           </h1>
           <p className="text-xs sm:text-sm text-text-muted max-w-md mx-auto text-pretty leading-relaxed">
             Thank you, {order.customerName}. Your fabric has been reserved in our cutting room and assigned to a master tailor.
@@ -87,7 +87,7 @@ function SuccessContent() {
             </div>
           </div>
           <Badge variant="neutral" size="sm">
-            Bench #3 Lekki
+            Aba Master Atelier
           </Badge>
         </div>
 

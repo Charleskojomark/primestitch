@@ -26,23 +26,23 @@ import { INITIAL_DESIGNS } from "@/lib/data";
 export default function BulkAsoEbiPage() {
   const { createBulkRequest, designs } = usePrimeStitch();
 
-  const [groupName, setGroupName] = useState("Adeyemi & Oduwole Wedding Aso Ebi");
-  const [occasion, setOccasion] = useState("Traditional Wedding & Reception");
-  const [targetDeliveryDate, setTargetDeliveryDate] = useState("2026-11-28");
+  const [groupName, setGroupName] = useState("Aba Wedding & Corporate Shirt Group");
+  const [occasion, setOccasion] = useState("Traditional Wedding & Office Uniforms");
+  const [targetDeliveryDate, setTargetDeliveryDate] = useState("2026-12-15");
   const [designId, setDesignId] = useState("des-asoebi");
-  const [contactName, setContactName] = useState("Bisi Adeyemi (Chief Bridesmaid)");
+  const [contactName, setContactName] = useState("Ngozi Okafor (Group Coordinator)");
   const [contactPhone, setContactPhone] = useState("+234 803 555 4920");
-  const [contactEmail, setContactEmail] = useState("bisi.adeyemi@weddings.ng");
-  const [location, setLocation] = useState("Havilah Event Centre, Oniru / Landmark Hotel");
+  const [contactEmail, setContactEmail] = useState("ngozi.okafor@abaenterprise.ng");
+  const [location, setLocation] = useState("Factory Road / Brass Junction Hub, Aba, Abia State");
   const [bookingRequested, setBookingRequested] = useState(true);
   const [submittedRequest, setSubmittedRequest] = useState<any>(null);
 
   const [roster, setRoster] = useState<BulkRosterItem[]>([
-    { id: "1", memberRole: "Chief Bridesmaid", memberName: "Bisi Adeyemi", measurementStatus: "confirmed", sizeNotes: "Tall fit, 5'10\"" },
-    { id: "2", memberRole: "Bridesmaid 1", memberName: "Chidinma Nwosu", measurementStatus: "confirmed", sizeNotes: "Standard Size 10" },
-    { id: "3", memberRole: "Bridesmaid 2", memberName: "Funmi Adeleke", measurementStatus: "pending", sizeNotes: "Awaiting fitting" },
-    { id: "4", memberRole: "Bridesmaid 3", memberName: "Zainab Sanusi", measurementStatus: "pending", sizeNotes: "Will measure at Oniru session" },
-    { id: "5", memberRole: "Mother of the Bride", memberName: "Mrs. Toyin Adeyemi", measurementStatus: "confirmed", sizeNotes: "Modest neckline" },
+    { id: "1", memberRole: "Chief Bridesmaid", memberName: "Ngozi Okafor", measurementStatus: "confirmed", sizeNotes: "Tall fit, 5'10\"" },
+    { id: "2", memberRole: "Bridesmaid 1", memberName: "Chidinma Nwosu", measurementStatus: "confirmed", sizeNotes: "Standard fit" },
+    { id: "3", memberRole: "Bridesmaid 2", memberName: "Amaka Umeh", measurementStatus: "pending", sizeNotes: "Awaiting fitting" },
+    { id: "4", memberRole: "Bridesmaid 3", memberName: "Uchechi Kalu", measurementStatus: "pending", sizeNotes: "Will measure in Aba session" },
+    { id: "5", memberRole: "Mother of the Bride", memberName: "Mrs. Ebere Okafor", measurementStatus: "confirmed", sizeNotes: "Modest neckline" },
   ]);
 
   const addRosterMember = () => {
@@ -139,7 +139,7 @@ export default function BulkAsoEbiPage() {
           <Badge variant="brass" size="sm">
             Celebration Coordination
           </Badge>
-          <span className="text-xs font-mono text-text-muted">20+ PIECES SYNCHRONIZED</span>
+          <span className="text-xs font-mono text-text-muted">5 TO 20+ PIECES SYNCHRONIZED</span>
         </div>
         <h1 className="text-3xl md:text-4xl font-extrabold font-display text-primary tracking-tight">
           Aso Ebi, Bridal Trains & Corporate Fleets
@@ -382,7 +382,7 @@ export default function BulkAsoEbiPage() {
               </label>
             </div>
             <span className="font-mono text-accent-emerald font-bold">
-              ✓ Free for 20+ Pieces
+              ✓ Free for 5+ Pieces in Aba
             </span>
           </div>
 

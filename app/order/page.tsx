@@ -161,7 +161,7 @@ export default function OrderPage() {
                 <div className="p-2.5 bg-surface-muted rounded-sm border border-border-subtle">
                   <span className="text-text-muted block text-[10px]">SELECTED FABRIC:</span>
                   <span className="font-bold text-primary">
-                    {draftOrder.fabricName || selectedDesign?.fabrics?.[0]?.name || "Bespoke Suiting Fabric"}
+                    {draftOrder.fabricName || selectedDesign?.fabrics?.[0]?.name || "Custom Suiting Fabric"}
                   </span>
                 </div>
                 <div className="p-2.5 bg-surface-muted rounded-sm border border-border-subtle">
@@ -532,9 +532,9 @@ export default function OrderPage() {
               <label className="font-medium text-on-surface">Delivery Address & Destination City (Anywhere in Nigeria) *</label>
               <textarea
                 rows={2}
-                value={draftOrder.deliveryAddress || "Plot 14 Factory Road, Aba / 14 Admiralty Way, Lekki"}
+                value={draftOrder.deliveryAddress || ""}
                 onChange={(e) => updateDraftOrder({ deliveryAddress: e.target.value })}
-                placeholder="Street address, building number, city, state, landmarks..."
+                placeholder="Street address, building number, city (e.g. Brass Junction or Factory Road, Aba, Abia State)"
                 className="w-full p-3 border border-border-seam rounded-sm bg-surface-card"
               />
             </div>
@@ -627,7 +627,7 @@ export default function OrderPage() {
               Step 4: Final Atelier Review
             </h2>
             <p className="text-xs text-text-muted">
-              Confirm your bespoke configuration and lock in your delivery date commitment.
+              Confirm your custom made configuration and lock in your delivery date commitment.
             </p>
           </div>
 
@@ -646,7 +646,7 @@ export default function OrderPage() {
                   {draftOrder.designName || selectedDesign.name}
                 </span>
                 <span className="block text-text-muted">
-                  {draftOrder.fabricName || selectedDesign?.fabrics?.[0]?.name || "Bespoke Suiting Fabric"} • {draftOrder.colorName || "Atelier Midnight"}
+                  {draftOrder.fabricName || selectedDesign?.fabrics?.[0]?.name || "Custom Suiting Fabric"} • {draftOrder.colorName || "Atelier Midnight"}
                 </span>
               </div>
               <span className="font-mono text-sm font-bold text-primary tabular-nums">

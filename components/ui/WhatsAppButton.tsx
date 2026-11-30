@@ -35,7 +35,7 @@ export function WhatsAppButton({
     ? `Hello PrimeStitch! I'm inquiring about my order ${orderId}.`
     : `Hello PrimeStitch! I'd like to ask a question about made-to-measure tailoring.`;
 
-  const waLink = `https://wa.me/2348034928110?text=${encodeURIComponent(defaultText)}`;
+  const waLink = `https://wa.me/2349163303395?text=${encodeURIComponent(defaultText)}`;
 
   if (variant === "floating") {
     return (

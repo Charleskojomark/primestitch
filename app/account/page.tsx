@@ -263,7 +263,7 @@ export default function CustomerAccountPage() {
               <div className="space-y-1 max-w-md mx-auto">
                 <h4 className="font-bold text-primary text-base font-display">No Orders Found</h4>
                 <p className="text-xs text-text-muted">
-                  You haven&apos;t placed any made-to-measure orders yet. Once placed, your bespoke production stages and live atelier tracking will appear here.
+                  You haven&apos;t placed any made-to-measure orders yet. Once placed, your custom made production stages and live atelier tracking will appear here.
                 </p>
               </div>
               <div className="pt-2">

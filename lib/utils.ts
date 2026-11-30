@@ -15,7 +15,7 @@ export function formatNaira(amount: number): string {
 }
 
 /**
- * Format date in clear bespoke atelier fashion
+ * Format date in clear custom made atelier fashion
  * e.g. "Friday, 14 Nov 2026" or "14 Nov 2026 • 2:00 PM WAT"
  */
 export function formatDate(dateStr: string | Date, includeTime = false): string {

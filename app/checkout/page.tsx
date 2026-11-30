@@ -71,9 +71,9 @@ export default function CheckoutPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Badge variant="tape" size="sm">
-              Secure Atelier Checkout
+              Order &amp; Deposit Confirmation
             </Badge>
-            <span className="text-xs font-mono text-text-muted">PAYSTACK SECURED</span>
+            <span className="text-xs font-mono text-text-muted">60/40 MILESTONE SPLIT</span>
           </div>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-primary tracking-tight">
             Authorize Tailoring & Lock Delivery
@@ -183,11 +183,11 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-text-muted">ACCOUNT NAME:</span>
-                      <strong className="text-primary font-bold">PrimeStitch Tailoring Ltd</strong>
+                      <strong className="text-primary font-bold">PrimeStitch by Favvybillionz Luxe</strong>
                     </div>
                   </div>
                   <p className="text-[11px] text-text-muted">
-                    Instant automated webhook reconciliation. Your order is confirmed immediately after transfer.
+                    Verify exact account details with our WhatsApp Tailor Desk before sending bank transfers in live mode.
                   </p>
                 </div>
               )}

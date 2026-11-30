@@ -188,7 +188,7 @@ export default function AdminMediaPage() {
     setTimeout(() => setSavedNotification(null), 3000);
   };
 
-  // Switch all garments back to bespoke local vector illustrations
+  // Switch all garments back to custom made local vector illustrations
   const applyAllGarmentVectors = () => {
     mediaAssets.forEach((asset) => {
       if (asset.category === "garments") {
@@ -226,7 +226,7 @@ export default function AdminMediaPage() {
             Garment Studio &amp; Media
           </h1>
           <p className="text-xs sm:text-sm text-text-muted mt-1 text-pretty max-w-2xl">
-            Publish bespoke creations to the live catalogue with high-res photos and 360° video reels, or manage atelier visual assets.
+            Publish custom made creations to the live catalogue with high-res photos and 360° video reels, or manage atelier visual assets.
           </p>
         </div>
       </div>
@@ -869,9 +869,11 @@ function GarmentLookbookUploader({ mode }: { mode: "batch" | "single" }) {
                 className="w-full h-10 px-2.5 border border-border-seam rounded-sm bg-surface-card text-xs font-mono"
               >
                 <option value="Senator 2-Piece">Senator 2-Piece Suit</option>
+                <option value="Standard Custom Shirt">Standard Custom Shirt</option>
                 <option value="Architectural Kaftan">Architectural Grand Kaftan</option>
                 <option value="Ceremonial Agbada">Ceremonial 3-Piece Agbada</option>
                 <option value="Isiagu Celebration Set">Isiagu Ceremonial Set</option>
+                <option value="Ankara Wrap Dress">Architectural Ankara Wrap Dress</option>
                 <option value="Safari Native Cut">Safari 2-Piece Native</option>
                 <option value="Casual Linen Native">Casual Linen Native</option>
               </select>
@@ -885,7 +887,7 @@ function GarmentLookbookUploader({ mode }: { mode: "batch" | "single" }) {
                 type="number"
                 value={batchPrice}
                 onChange={(e) => setBatchPrice(Number(e.target.value))}
-                min={20000}
+                min={5000}
                 step={1000}
                 className="w-full h-10 px-2.5 border border-border-seam rounded-sm bg-surface-card text-xs font-mono font-bold text-primary"
               />
@@ -1182,9 +1184,11 @@ function GarmentLookbookUploader({ mode }: { mode: "batch" | "single" }) {
                   className="w-full h-11 px-3 border border-border-seam rounded-sm bg-surface-card"
                 >
                   <option value="Senator 2-Piece">Senator 2-Piece Suit</option>
+                  <option value="Standard Custom Shirt">Standard Custom Shirt</option>
                   <option value="Architectural Kaftan">Architectural Grand Kaftan</option>
                   <option value="Ceremonial Agbada">Ceremonial 3-Piece Agbada</option>
                   <option value="Isiagu Celebration Set">Isiagu Ceremonial Set</option>
+                  <option value="Ankara Wrap Dress">Architectural Ankara Wrap Dress</option>
                   <option value="Safari Native Cut">Safari 2-Piece Native</option>
                   <option value="Casual Linen Native">Casual Linen Native</option>
                 </select>
@@ -1217,7 +1221,7 @@ function GarmentLookbookUploader({ mode }: { mode: "batch" | "single" }) {
                   required
                   value={startingPrice}
                   onChange={(e) => setStartingPrice(Number(e.target.value))}
-                  min={20000}
+                  min={5000}
                   step={1000}
                   className="w-full h-11 px-3 border border-border-seam rounded-sm bg-surface-card font-bold text-primary"
                 />

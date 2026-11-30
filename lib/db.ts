@@ -190,13 +190,13 @@ export async function createOrder(data: any) {
           ${itemId},
           ${id},
           ${it.designId || "senator-01"},
-          ${it.designName || "Bespoke Senator Suit"},
+          ${it.designName || "Executive Senator Suit"},
           ${it.fabricId || "fab-01"},
-          ${it.fabricName || "Super 160s Wool"},
+          ${it.fabricName || "Super 140s Cashmere Wool"},
           ${it.colorName || "Midnight Navy"},
           ${it.colorHex || "#0B1528"},
           ${it.quantity || 1},
-          ${it.unitPrice || 58000},
+          ${it.unitPrice || 65000},
           ${it.measurements ? JSON.stringify(it.measurements) : null}
         );
       `;
@@ -210,8 +210,8 @@ export async function createOrder(data: any) {
     ) VALUES (
       ${`hist-${Date.now()}`},
       ${id},
-      ${data.status || "Measurement Intake"},
-      ${"Order confirmed and entered bespoke production pipeline."}
+      ${data.status || "Received"},
+      ${"Order confirmed and entered custom made production pipeline."}
     );
   `;
 

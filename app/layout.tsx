@@ -7,7 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://primestitch-beta.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://primestitch.favvybillionz.studio";
 
 export const viewport: Viewport = {
   themeColor: "#0B1528",
@@ -19,14 +19,14 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "PrimeStitch | Precision Nigerian Bespoke Atelier",
+    default: "PrimeStitch by Favvybillionz Luxe | Custom Made Wear Atelier",
     template: "%s | PrimeStitch",
   },
   description:
-    "Your outfit, ready on the day you need it. Precision made-to-measure Nigerian native wear and tailoring from Aba with locked delivery guarantees and 9-stage live tracking.",
+    "Your outfit, ready on the day you need it. Custom made Nigerian native wear, Senators, Kaftans, and shirts from Aba with locked delivery dates and 9-stage live tracking.",
   applicationName: "PrimeStitch",
   keywords: [
-    "Nigerian bespoke tailoring",
+    "Nigerian custom made tailoring",
     "Aba tailor",
     "made-to-measure kaftan",
     "senator wear",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     "guaranteed delivery date tailoring",
     "Aso Ebi bulk tailoring",
   ],
-  authors: [{ name: "PrimeStitch Master Atelier" }],
+  authors: [{ name: "PrimeStitch by Favvybillionz Luxe" }],
   creator: "PrimeStitch",
   publisher: "PrimeStitch",
   formatDetection: {
@@ -44,8 +44,8 @@ export const metadata: Metadata = {
     telephone: true,
   },
   openGraph: {
-    title: "PrimeStitch | Precision Nigerian Bespoke Atelier",
-    description: "Your outfit, ready on the day you need it. Order bespoke native wear online with locked delivery dates and 9-stage live progress tracking.",
+    title: "PrimeStitch by Favvybillionz Luxe | Custom Made Wear Atelier",
+    description: "Your outfit, ready on the day you need it. Order custom made native wear and shirts online with locked delivery dates and 9-stage live progress tracking.",
     url: "/",
     siteName: "PrimeStitch",
     locale: "en_NG",
@@ -53,8 +53,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PrimeStitch | Precision Nigerian Bespoke Atelier",
-    description: "Your outfit, ready on the day you need it. Order bespoke native wear online with locked delivery dates and 9-stage live progress tracking.",
+    title: "PrimeStitch by Favvybillionz Luxe | Custom Made Wear Atelier",
+    description: "Your outfit, ready on the day you need it. Order custom made native wear and shirts online with locked delivery dates and 9-stage live progress tracking.",
     creator: "@primestitch",
   },
   icons: {

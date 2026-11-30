@@ -108,7 +108,7 @@ export function PlaceholderImage({
         />
       ) : null}
 
-      {/* Bespoke Tailoring Placeholder Slot (Renders while loading, if error, or if no src provided) */}
+      {/* Custom Made Tailoring Placeholder Slot (Renders while loading, if error, or if no src provided) */}
       {(!src || hasError || !isLoaded) && (
         <div
           className={cn(

@@ -161,7 +161,7 @@ export default function BookMeasurementPage() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="tape" size="sm">
-            Doorstep Bespoke Service
+            Doorstep Custom Fitting Service
           </Badge>
           <span className="text-xs font-mono text-text-muted">DOORSTEP FIELD FITTERS</span>
         </div>
@@ -169,7 +169,7 @@ export default function BookMeasurementPage() {
           Book a Professional Home or Office Measurement
         </h1>
         <p className="text-sm md:text-base text-text-muted max-w-2xl text-pretty leading-relaxed">
-          Take the guesswork out of bespoke tailoring. A PrimeStitch master fitter brings cloth sample swatches, laser chest rules, and anatomical tapes directly to your doorstep.
+          Take the guesswork out of custom tailoring. A PrimeStitch master fitter brings cloth sample swatches, laser chest rules, and anatomical tapes directly to your doorstep in Aba.
         </p>
       </div>
 

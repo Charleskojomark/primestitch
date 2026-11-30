@@ -151,7 +151,7 @@ export default function DesignDetailPage() {
             ) : (
               <PlaceholderImage
                 src={design.heroImage}
-                alt={design.imageAlt || `${design.name} bespoke garment silhouette`}
+                alt={design.imageAlt || `${design.name} custom made garment silhouette`}
                 aspectRatio="3/4"
                 label={design.styleCode || design.name}
                 dimensionsBadge={design.imageDimensions || "1200 × 1600 px (3:4)"}

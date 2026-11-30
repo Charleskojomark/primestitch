@@ -31,7 +31,7 @@ export function Footer() {
           {/* Customer Links */}
           <div className="space-y-3 text-xs">
             <h4 className="font-bold text-white uppercase tracking-wider font-mono">
-              Bespoke Services
+              Tailoring Services
             </h4>
             <ul className="space-y-2 text-slate-300">
               <li>
@@ -51,7 +51,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/bulk" className="hover:text-accent-tape transition-colors">
-                  Aso Ebi & Group Orders (20+ Pieces)
+                  Aso Ebi &amp; Group Orders (5+ Pieces)
                 </Link>
               </li>
               <li>
@@ -71,13 +71,13 @@ export function Footer() {
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                 <span>
-                  <strong>Master Atelier:</strong> Factory Road & Commercial Hub, Aba, Abia State
+                  <strong>Master Atelier:</strong> Aba, Abia State
                 </span>
               </div>
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                 <span>
-                  <strong>Nationwide Dispatch:</strong> Lagos, Abuja, Port Harcourt, South East & Nationwide
+                  <strong>Primary Coverage &amp; Dispatch:</strong> Aba, Umuahia, Owerri, Port Harcourt &amp; Nationwide
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 pt-1">
@@ -93,12 +93,12 @@ export function Footer() {
             </h4>
             <div className="space-y-2 text-slate-300">
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-accent-tape" />
-                <span className="font-mono">+234 803 492 8110</span>
+                <Phone className="w-4 h-4 text-accent-tape shrink-0" />
+                <span className="font-mono">+234 916 330 3395 / +234 708 236 7382</span>
               </div>
               <div className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-accent-emerald" />
-                <span>WhatsApp: Instant Tailor Desk</span>
+                <MessageSquare className="w-4 h-4 text-accent-emerald shrink-0" />
+                <span>primestitch@favvybillionz.studio</span>
               </div>
               <div className="pt-2 text-[11px] text-slate-400">
                 Mon – Sat: 8:00 AM – 6:30 PM WAT
@@ -109,7 +109,7 @@ export function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 font-mono gap-3">
           <div>
-            &copy; {new Date().getFullYear()} PrimeStitch Atelier Nigeria Ltd. All rights reserved.
+            &copy; {new Date().getFullYear()} PrimeStitch by Favvybillionz Luxe. All rights reserved.
           </div>
           <div className="flex items-center gap-4">
             <Link href="/terms" className="hover:text-accent-tape transition-colors">

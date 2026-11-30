@@ -24,7 +24,7 @@ export default function ConfirmMeasurementPage() {
   const router = useRouter();
   const { orders, confirmOrderMeasurements } = usePrimeStitch();
 
-  // Find order by ID (e.g. PS-8493 or #PS-8493)
+  // Find order by ID (e.g. PS-8455 or #PS-8455)
   const decodedId = decodeURIComponent(params.id as string);
   const targetId = decodedId.startsWith("#") ? decodedId : `#${decodedId}`;
 

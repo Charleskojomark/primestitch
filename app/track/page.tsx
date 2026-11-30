@@ -36,7 +36,7 @@ export default function TrackLookupPage() {
     if (found) {
       router.push(`/track/${encodeURIComponent(found.id)}`);
     } else {
-      setErrorMsg(`No active tailoring order found for "${query}". Check your order number (e.g. #PS-8492) or WhatsApp phone number.`);
+      setErrorMsg(`No active tailoring order found for "${query}". Check your order number (e.g. #PS-8455) or WhatsApp phone number.`);
     }
   };
 
@@ -84,7 +84,7 @@ export default function TrackLookupPage() {
                   setQuery(e.target.value);
                   setErrorMsg("");
                 }}
-                placeholder="e.g. #PS-8492 or +234 802 334 1982"
+                placeholder="e.g. #PS-8455 or +234 814 620 9183"
                 className="w-full h-14 px-4 pl-12 text-base font-mono border-2 border-border-seam rounded-sm bg-surface-card text-on-surface focus:border-primary focus:outline-none transition-all"
               />
               <Search className="w-5 h-5 text-text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -103,33 +103,44 @@ export default function TrackLookupPage() {
           </Button>
         </form>
 
-        {/* Quick Demo Order Links to demonstrate each state required by prompt */}
+        {/* Quick Sample Order Links mapped to live orders */}
         <div className="pt-6 border-t border-border-subtle space-y-3">
           <span className="text-xs font-mono uppercase tracking-wider text-text-muted block font-bold">
-            Or Click a Sample Order to Test Pipeline States:
+            Or Click a Live Sample Order to Test Pipeline States:
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-            {[
-              { id: "#PS-8492", stage: "Stage 4: Sewing", status: "On Track", badge: "verified" },
-              { id: "#PS-8493", stage: "Stage 3: Cutting", status: "On Track", badge: "verified" },
-              { id: "#PS-8495", stage: "Stage 5: Finishing", status: "⚠️ AT RISK", badge: "tape" },
-              { id: "#PS-8496", stage: "Stage 4: Sewing", status: "🚨 LATE (Credit Active)", badge: "error" },
-              { id: "#PS-8491", stage: "Stage 9: Delivered", status: "✓ On Time", badge: "verified" },
-            ].map((demo) => (
-              <Link
-                key={demo.id}
-                href={`/track/${encodeURIComponent(demo.id)}`}
-                className="p-3 bg-surface-muted rounded-sm border border-border-subtle hover:border-primary transition-colors flex items-center justify-between"
-              >
-                <div>
-                  <strong className="text-primary font-bold block">{demo.id}</strong>
-                  <span className="text-text-muted text-[11px]">{demo.stage}</span>
-                </div>
-                <Badge variant={demo.badge as any} size="sm">
-                  {demo.status}
-                </Badge>
-              </Link>
-            ))}
+            {orders.slice(0, 5).map((demo) => {
+              const badgeVariant = demo.isLate
+                ? "error"
+                : demo.isAtRisk
+                ? "tape"
+                : "verified";
+              const statusLabel = demo.isLate
+                ? "Late (Credit Active)"
+                : demo.isAtRisk
+                ? "At Risk"
+                : demo.status === "Delivered"
+                ? "On Time"
+                : "On Track";
+
+              return (
+                <Link
+                  key={demo.id}
+                  href={`/track/${encodeURIComponent(demo.id)}`}
+                  className="p-3 bg-surface-muted rounded-sm border border-border-subtle hover:border-primary transition-colors flex items-center justify-between"
+                >
+                  <div>
+                    <strong className="text-primary font-bold block">{demo.id}</strong>
+                    <span className="text-text-muted text-[11px]">
+                      {demo.status} · {demo.items[0]?.designName || "Custom Outfit"}
+                    </span>
+                  </div>
+                  <Badge variant={badgeVariant as any} size="sm">
+                    {statusLabel}
+                  </Badge>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </Card>

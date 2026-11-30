@@ -28,7 +28,7 @@ export default function DesignsPage() {
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <Badge variant="tape" size="sm">
-            Bespoke Portfolio
+            Custom Made Portfolio
           </Badge>
           <span className="text-xs font-mono text-text-muted">8 SIGNATURE PATTERNS · ABA ATELIER</span>
         </div>
@@ -109,7 +109,7 @@ export default function DesignsPage() {
                 <div className="relative">
                   <PlaceholderImage
                     src={design.heroImage}
-                    alt={design.imageAlt || `${design.name} bespoke garment silhouette`}
+                    alt={design.imageAlt || `${design.name} custom made garment silhouette`}
                     aspectRatio="3/4"
                     label={design.name}
                     dimensionsBadge={design.imageDimensions || "1200 × 1600 px (3:4)"}
