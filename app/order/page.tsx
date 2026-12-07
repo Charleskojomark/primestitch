@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { usePrimeStitch } from "@/lib/store";
+import { usePrimeStitch, hasSavedMeasurements } from "@/lib/store";
 import { formatNaira, calculateGuaranteedDelivery, formatDate } from "@/lib/utils";
 import {
   Scissors,
@@ -17,6 +17,9 @@ import {
   ShieldCheck,
   HelpCircle,
   Upload,
+  Search,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -33,12 +36,20 @@ export default function OrderPage() {
     updateDraftOrder,
     designs,
     customerProfile,
+    lookupSavedProfile,
   } = usePrimeStitch();
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [unit, setUnit] = useState<"in" | "cm">(
     draftOrder.measurements?.unit || "in"
   );
+  const [lookupInput, setLookupInput] = useState("");
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [showSwitchLookup, setShowSwitchLookup] = useState(false);
+
+  const savedLoaded = hasSavedMeasurements(customerProfile.savedMeasurements);
+  const savedUnit = customerProfile.savedMeasurements?.unit || "in";
 
   const fallbackDesign = INITIAL_DESIGNS[0];
   const selectedDesign =
@@ -75,10 +86,44 @@ export default function OrderPage() {
   };
 
   const handleUseSavedProfile = () => {
-    updateDraftOrder({
-      measurementMethod: "saved_profile",
-      measurements: customerProfile.savedMeasurements,
-    });
+    setLookupError(null);
+    if (savedLoaded) {
+      setUnit(customerProfile.savedMeasurements.unit || "in");
+      updateDraftOrder({
+        measurementMethod: "saved_profile",
+        measurements: customerProfile.savedMeasurements,
+        customerName: draftOrder.customerName || customerProfile.name,
+        customerPhone: draftOrder.customerPhone || customerProfile.phone,
+        customerEmail: draftOrder.customerEmail || customerProfile.email,
+      });
+    } else {
+      updateDraftOrder({
+        measurementMethod: "saved_profile",
+      });
+    }
+  };
+
+  const handleLookupSavedProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = lookupInput.trim();
+    if (!raw) {
+      setLookupError("Enter the phone number or email linked to your past order or fitting.");
+      return;
+    }
+
+    setIsLookingUp(true);
+    setLookupError(null);
+    const isEmail = raw.includes("@");
+    const result = await lookupSavedProfile(isEmail ? { email: raw } : { phone: raw });
+    setIsLookingUp(false);
+
+    if (result.found && result.profile?.savedMeasurements) {
+      setUnit(result.profile.savedMeasurements.unit || "in");
+      setShowSwitchLookup(false);
+      setLookupError(null);
+    } else {
+      setLookupError(result.message || "No saved measurements found for that phone or email yet.");
+    }
   };
 
   return (
@@ -228,7 +273,9 @@ export default function OrderPage() {
               {
                 id: "saved_profile",
                 title: "Use Saved Profile",
-                desc: `Existing profile for ${customerProfile.name}`,
+                desc: savedLoaded
+                  ? `Ready for ${customerProfile.name || "Your Account"}${customerProfile.savedMeasurements.chest ? ` (${customerProfile.savedMeasurements.chest} ${savedUnit} chest)` : ""}`
+                  : "Load existing measurements via account, phone, or email.",
                 icon: User,
               },
             ].map((p) => {
@@ -436,57 +483,183 @@ export default function OrderPage() {
           {/* PATH C: SAVED PROFILE */}
           {draftOrder.measurementMethod === "saved_profile" && (
             <div className="space-y-4 pt-4 border-t border-border-subtle">
-              <div className="p-4 bg-surface-muted rounded-sm border border-border-seam space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-mono uppercase text-text-muted">
-                      Loaded Fit Profile
-                    </span>
-                    <h3 className="font-bold text-primary text-base">
-                      {customerProfile.name}
-                    </h3>
+              {savedLoaded ? (
+                <div className="p-4 bg-surface-muted rounded-sm border border-border-seam space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-mono uppercase text-text-muted">
+                        Loaded Fit Profile
+                      </span>
+                      <h3 className="font-bold text-primary text-base">
+                        {customerProfile.name || "Verified Client Profile"}
+                      </h3>
+                      {(customerProfile.phone || customerProfile.email) && (
+                        <p className="text-[11px] font-mono text-text-muted">
+                          {[customerProfile.phone, customerProfile.email].filter(Boolean).join(" • ")}
+                        </p>
+                      )}
+                    </div>
+                    <Badge variant="verified" size="sm">
+                      Verified Fit
+                    </Badge>
                   </div>
-                  <Badge variant="verified" size="sm">
-                    Verified Fit
-                  </Badge>
-                </div>
 
-                <div className="grid grid-cols-3 gap-2 text-xs font-mono">
-                  <div className="bg-surface-card p-2 rounded-sm border border-border-subtle">
-                    <span className="text-text-muted block text-[10px]">CHEST</span>
-                    <span className="font-bold text-primary">
-                      {customerProfile.savedMeasurements.chest} in
-                    </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs font-mono">
+                    {[
+                      { label: "CHEST", val: customerProfile.savedMeasurements.chest },
+                      { label: "SHOULDER", val: customerProfile.savedMeasurements.shoulder },
+                      { label: "SLEEVE", val: customerProfile.savedMeasurements.sleeveLength },
+                      { label: "NECK", val: customerProfile.savedMeasurements.neck },
+                      { label: "WAIST", val: customerProfile.savedMeasurements.waist },
+                      { label: "TROUSER", val: customerProfile.savedMeasurements.trouserLength },
+                      { label: "HIPS", val: customerProfile.savedMeasurements.hips },
+                      { label: "BICEP", val: customerProfile.savedMeasurements.bicep },
+                      { label: "THIGH", val: customerProfile.savedMeasurements.thigh },
+                    ]
+                      .filter((spec) => typeof spec.val === "number" && spec.val > 0)
+                      .map((spec) => (
+                        <div key={spec.label} className="bg-surface-card p-2.5 rounded-sm border border-border-subtle">
+                          <span className="text-text-muted block text-[10px]">{spec.label}</span>
+                          <span className="font-bold text-primary tabular-nums">
+                            {spec.val} {savedUnit}
+                          </span>
+                        </div>
+                      ))}
                   </div>
-                  <div className="bg-surface-card p-2 rounded-sm border border-border-subtle">
-                    <span className="text-text-muted block text-[10px]">SHOULDER</span>
-                    <span className="font-bold text-primary">
-                      {customerProfile.savedMeasurements.shoulder} in
-                    </span>
-                  </div>
-                  <div className="bg-surface-card p-2 rounded-sm border border-border-subtle">
-                    <span className="text-text-muted block text-[10px]">WAIST</span>
-                    <span className="font-bold text-primary">
-                      {customerProfile.savedMeasurements.waist} in
-                    </span>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                    <p className="text-[11px] text-text-muted font-mono">
+                      {customerProfile.savedMeasurements.verifiedBy
+                        ? `Source: ${customerProfile.savedMeasurements.verifiedBy}`
+                        : "Loaded from your saved profile"}
+                      {customerProfile.savedMeasurements.recordedAt
+                        ? ` (${customerProfile.savedMeasurements.recordedAt})`
+                        : ""}
+                      .
+                    </p>
+                    <div className="flex items-center gap-3 text-[11px] font-mono">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUnit(savedUnit);
+                          updateDraftOrder({
+                            measurementMethod: "self",
+                            measurements: { ...customerProfile.savedMeasurements },
+                          });
+                        }}
+                        className="text-primary font-bold underline hover:text-secondary"
+                      >
+                        Adjust Numbers
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowSwitchLookup((prev) => !prev)}
+                        className="text-text-muted hover:text-primary underline"
+                      >
+                        {showSwitchLookup ? "Hide Lookup" : "Switch Profile"}
+                      </button>
+                    </div>
                   </div>
                 </div>
+              ) : (
+                <div className="p-4 bg-surface-muted rounded-sm border border-border-seam space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <User className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <h3 className="font-bold text-primary text-sm">
+                        Load Your Saved Measurements
+                      </h3>
+                      <p className="text-xs text-text-muted">
+                        Enter the phone number or email from a previous PrimeStitch order or doorstep fitting to load your fit profile.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-                <p className="text-[11px] text-text-muted font-mono">
-                  Recorded by {customerProfile.savedMeasurements.verifiedBy} on{" "}
-                  {customerProfile.savedMeasurements.recordedAt}.
-                </p>
-              </div>
+              {(!savedLoaded || showSwitchLookup) && (
+                <form onSubmit={handleLookupSavedProfile} className="p-4 bg-surface-card rounded-sm border border-border-seam space-y-3">
+                  <label className="block text-xs font-mono font-bold text-primary uppercase">
+                    Find Fit Profile by Phone or Email
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={lookupInput}
+                      onChange={(e) => setLookupInput(e.target.value)}
+                      placeholder="e.g. 0803 234 5678 or name@email.com"
+                      className="flex-1 h-11 px-3.5 text-xs font-mono border border-border-seam rounded-sm bg-surface"
+                    />
+                    <Button
+                      type="submit"
+                      size="md"
+                      disabled={isLookingUp}
+                      leftIcon={isLookingUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                      className="shrink-0"
+                    >
+                      {isLookingUp ? "Checking..." : "Load My Fit"}
+                    </Button>
+                  </div>
+                  {lookupError && (
+                    <div className="flex items-start gap-2 text-xs text-error bg-error/10 border border-error/20 p-2.5 rounded-sm">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{lookupError}</span>
+                    </div>
+                  )}
+                  {!savedLoaded && (
+                    <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono text-text-muted">
+                      <span>First time ordering?</span>
+                      <button
+                        type="button"
+                        onClick={() => updateDraftOrder({ measurementMethod: "self" })}
+                        className="text-primary font-bold underline hover:text-secondary"
+                      >
+                        Enter Measurements Manually
+                      </button>
+                      <span>•</span>
+                      <button
+                        type="button"
+                        onClick={() => updateDraftOrder({ measurementMethod: "booked_measurer" })}
+                        className="text-primary font-bold underline hover:text-secondary"
+                      >
+                        Book Doorstep Measurer
+                      </button>
+                    </div>
+                  )}
+                </form>
+              )}
             </div>
           )}
 
-          <div className="pt-4 flex justify-between items-center border-t border-border-subtle">
+          <div className="pt-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-t border-border-subtle">
             <Button variant="outline" size="sm" onClick={() => setStep(1)}>
               &larr; Back
             </Button>
-            <Button size="md" onClick={() => setStep(3)} rightIcon={<ChevronRight className="w-4 h-4" />}>
-              Proceed to Delivery Address
-            </Button>
+            <div className="flex flex-col sm:items-end gap-1.5">
+              {draftOrder.measurementMethod === "saved_profile" && !savedLoaded && (
+                <span className="text-[11px] font-mono text-amber-700">
+                  Load a saved profile first, or choose Enter Measurements / Book Measurer above.
+                </span>
+              )}
+              <Button
+                size="md"
+                disabled={draftOrder.measurementMethod === "saved_profile" && !savedLoaded}
+                onClick={() => {
+                  if (draftOrder.measurementMethod === "saved_profile" && savedLoaded) {
+                    updateDraftOrder({
+                      measurements: customerProfile.savedMeasurements,
+                      customerName: draftOrder.customerName || customerProfile.name,
+                      customerPhone: draftOrder.customerPhone || customerProfile.phone,
+                      customerEmail: draftOrder.customerEmail || customerProfile.email,
+                    });
+                  }
+                  setStep(3);
+                }}
+                rightIcon={<ChevronRight className="w-4 h-4" />}
+              >
+                Proceed to Delivery Address
+              </Button>
+            </div>
           </div>
         </Card>
       )}

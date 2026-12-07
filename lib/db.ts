@@ -446,3 +446,323 @@ export async function createBatchDesigns(designsList: any[]) {
   }
   return results;
 }
+
+// SAVED MEASUREMENT PROFILES
+function normalizePhoneTail(phone?: string | null): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 7) return null;
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
+function hasAnyMeasurementValue(m: any): boolean {
+  if (!m || typeof m !== "object") return false;
+  const numericKeys = [
+    "chest",
+    "shoulder",
+    "sleeveLength",
+    "neck",
+    "waist",
+    "trouserLength",
+    "hips",
+    "bicep",
+    "thigh",
+  ];
+  return numericKeys.some((k) => typeof m[k] === "number" && !Number.isNaN(m[k]) && m[k] > 0);
+}
+
+function formatIsoDateLabel(d: any): string | undefined {
+  if (!d) return undefined;
+  const parsed = new Date(d);
+  if (isNaN(parsed.getTime())) return String(d);
+  return parsed.toISOString().split("T")[0];
+}
+
+function normalizeMeasurementPayload(raw: any, extras?: { recordedAt?: string; verifiedBy?: string }) {
+  if (!raw || typeof raw !== "object") return null;
+  const parsedObj = typeof raw === "string" ? JSON.parse(raw) : raw;
+  const result: Record<string, any> = {
+    unit: parsedObj.unit === "cm" ? "cm" : "in",
+  };
+  const numMap: [string, string][] = [
+    ["chest", "chest"],
+    ["shoulder", "shoulder"],
+    ["sleeveLength", "sleeve_length"],
+    ["neck", "neck"],
+    ["waist", "waist"],
+    ["trouserLength", "trouser_length"],
+    ["hips", "hips"],
+    ["bicep", "bicep"],
+    ["thigh", "thigh"],
+  ];
+  for (const [camelKey, snakeKey] of numMap) {
+    const rawVal = parsedObj[camelKey] ?? parsedObj[snakeKey];
+    if (rawVal !== null && rawVal !== undefined && rawVal !== "") {
+      const n = Number(rawVal);
+      if (!Number.isNaN(n) && n > 0) result[camelKey] = n;
+    }
+  }
+  if (parsedObj.notes) result.notes = parsedObj.notes;
+  const recordedAt = extras?.recordedAt || parsedObj.recordedAt;
+  if (recordedAt) result.recordedAt = recordedAt;
+  const verifiedBy = extras?.verifiedBy || parsedObj.verifiedBy;
+  if (verifiedBy) result.verifiedBy = verifiedBy;
+
+  return hasAnyMeasurementValue(result) ? result : null;
+}
+
+export async function getSavedMeasurementProfile(params: {
+  clerkId?: string | null;
+  email?: string | null;
+  phone?: string | null;
+}) {
+  const cleanClerkId = params.clerkId?.trim() || null;
+  const cleanEmail = params.email?.trim().toLowerCase() || null;
+  const phoneTail = normalizePhoneTail(params.phone);
+
+  if (!cleanClerkId && !cleanEmail && !phoneTail) {
+    return { found: false as const };
+  }
+
+  // 1. Direct saved measurement profile in `measurements` joined with `users`
+  const directRows = await sql`
+    SELECT
+      m.*,
+      u.name AS user_name,
+      u.email AS user_email,
+      u.phone AS user_phone
+    FROM measurements m
+    LEFT JOIN users u ON m.user_id = u.id
+    WHERE
+      (${cleanClerkId}::text IS NOT NULL AND u.clerk_id = ${cleanClerkId})
+      OR (${cleanEmail}::text IS NOT NULL AND (LOWER(COALESCE(m.customer_email, '')) = ${cleanEmail} OR LOWER(COALESCE(u.email, '')) = ${cleanEmail}))
+      OR (${phoneTail}::text IS NOT NULL AND (
+        RIGHT(REGEXP_REPLACE(COALESCE(m.customer_phone, ''), '\D', '', 'g'), 10) = ${phoneTail}
+        OR RIGHT(REGEXP_REPLACE(COALESCE(u.phone, ''), '\D', '', 'g'), 10) = ${phoneTail}
+      ))
+    ORDER BY m.updated_at DESC
+    LIMIT 1;
+  `;
+
+  if (directRows.length > 0) {
+    const row = directRows[0];
+    const recordedAt = formatIsoDateLabel(row.verified_at || row.updated_at);
+    const measurements = normalizeMeasurementPayload(row, {
+      recordedAt,
+      verifiedBy: "Saved Fit Profile",
+    });
+    if (measurements) {
+      return {
+        found: true as const,
+        profile: {
+          name: row.user_name || "",
+          phone: row.customer_phone || row.user_phone || params.phone || "",
+          email: row.customer_email || row.user_email || params.email || "",
+          measurements,
+          lastMeasuredDate: recordedAt || "",
+          source: "measurements_table" as const,
+        },
+      };
+    }
+  }
+
+  // 2. Completed doorstep fitting booking with recorded measurements
+  if (cleanClerkId || phoneTail) {
+    const bookingRows = await sql`
+      SELECT b.*
+      FROM bookings b
+      LEFT JOIN users u ON b.user_id = u.id
+      WHERE b.recorded_measurements IS NOT NULL
+        AND (
+          (${cleanClerkId}::text IS NOT NULL AND u.clerk_id = ${cleanClerkId})
+          OR (${phoneTail}::text IS NOT NULL AND RIGHT(REGEXP_REPLACE(COALESCE(b.customer_phone, ''), '\D', '', 'g'), 10) = ${phoneTail})
+        )
+      ORDER BY b.updated_at DESC
+      LIMIT 1;
+    `;
+
+    if (bookingRows.length > 0) {
+      const b = bookingRows[0];
+      const recordedAt = b.date || formatIsoDateLabel(b.updated_at);
+      const measurements = normalizeMeasurementPayload(b.recorded_measurements, {
+        recordedAt,
+        verifiedBy: b.measurer_name || "PrimeStitch Doorstep Measurer",
+      });
+      if (measurements) {
+        return {
+          found: true as const,
+          profile: {
+            name: b.customer_name || "",
+            phone: b.customer_phone || "",
+            email: params.email || "",
+            measurements,
+            lastMeasuredDate: recordedAt || "",
+            source: "booking" as const,
+          },
+        };
+      }
+    }
+  }
+
+  // 3. Past custom orders that already recorded verified item measurements
+  const orderRows = await sql`
+    SELECT
+      o.customer_name,
+      o.customer_phone,
+      o.customer_email,
+      o.assigned_tailor_name,
+      o.created_at,
+      oi.measurements
+    FROM orders o
+    INNER JOIN order_items oi ON oi.order_id = o.id
+    LEFT JOIN users u ON o.user_id = u.id
+    WHERE oi.measurements IS NOT NULL
+      AND (
+        (${cleanClerkId}::text IS NOT NULL AND u.clerk_id = ${cleanClerkId})
+        OR (${cleanEmail}::text IS NOT NULL AND LOWER(COALESCE(o.customer_email, '')) = ${cleanEmail})
+        OR (${phoneTail}::text IS NOT NULL AND RIGHT(REGEXP_REPLACE(COALESCE(o.customer_phone, ''), '\D', '', 'g'), 10) = ${phoneTail})
+      )
+    ORDER BY o.created_at DESC
+    LIMIT 1;
+  `;
+
+  if (orderRows.length > 0) {
+    const o = orderRows[0];
+    const recordedAt = formatIsoDateLabel(o.created_at);
+    const measurements = normalizeMeasurementPayload(o.measurements, {
+      recordedAt,
+      verifiedBy: o.assigned_tailor_name || "Previous Order Profile",
+    });
+    if (measurements) {
+      return {
+        found: true as const,
+        profile: {
+          name: o.customer_name || "",
+          phone: o.customer_phone || "",
+          email: o.customer_email || "",
+          measurements,
+          lastMeasuredDate: recordedAt || "",
+          source: "order" as const,
+        },
+      };
+    }
+  }
+
+  return { found: false as const };
+}
+
+export async function upsertSavedMeasurementProfile(input: {
+  clerkId?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  name?: string | null;
+  measurements: any;
+  verifiedBy?: string | null;
+}) {
+  const normalized = normalizeMeasurementPayload(input.measurements, {
+    recordedAt: formatIsoDateLabel(new Date()),
+    verifiedBy: input.verifiedBy || input.measurements?.verifiedBy || "Customer Fit Profile",
+  });
+  if (!normalized) return null;
+
+  const cleanClerkId = input.clerkId?.trim() || null;
+  const cleanEmail = input.email?.trim().toLowerCase() || null;
+  const cleanPhone = input.phone?.trim() || null;
+  const phoneTail = normalizePhoneTail(cleanPhone);
+  const cleanName = input.name?.trim() || null;
+
+  if (!cleanClerkId && !cleanEmail && !phoneTail) {
+    return null;
+  }
+
+  // Find or create user record to bind `measurements.user_id` cleanly
+  const existingUsers = await sql`
+    SELECT id FROM users
+    WHERE
+      (${cleanClerkId}::text IS NOT NULL AND clerk_id = ${cleanClerkId})
+      OR (${cleanEmail}::text IS NOT NULL AND LOWER(COALESCE(email, '')) = ${cleanEmail})
+      OR (${phoneTail}::text IS NOT NULL AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\D', '', 'g'), 10) = ${phoneTail})
+    LIMIT 1;
+  `;
+
+  let userId: string;
+  if (existingUsers.length > 0) {
+    userId = existingUsers[0].id;
+    await sql`
+      UPDATE users
+      SET
+        clerk_id = COALESCE(${cleanClerkId}, clerk_id),
+        email = COALESCE(${cleanEmail}, email),
+        name = COALESCE(${cleanName}, name),
+        phone = COALESCE(${cleanPhone}, phone),
+        updated_at = NOW()
+      WHERE id = ${userId};
+    `;
+  } else {
+    userId = cleanClerkId
+      ? `usr-${cleanClerkId.slice(-16)}`
+      : phoneTail
+      ? `usr-${phoneTail}`
+      : `usr-${Date.now()}`;
+    await sql`
+      INSERT INTO users (id, clerk_id, email, name, phone, role)
+      VALUES (${userId}, ${cleanClerkId}, ${cleanEmail}, ${cleanName}, ${cleanPhone}, 'CUSTOMER')
+      ON CONFLICT (id) DO UPDATE SET
+        clerk_id = COALESCE(EXCLUDED.clerk_id, users.clerk_id),
+        email = COALESCE(EXCLUDED.email, users.email),
+        name = COALESCE(EXCLUDED.name, users.name),
+        phone = COALESCE(EXCLUDED.phone, users.phone),
+        updated_at = NOW();
+    `;
+  }
+
+  const measId = `meas-${userId}`;
+  await sql`
+    INSERT INTO measurements (
+      id, user_id, customer_phone, customer_email, unit,
+      chest, shoulder, sleeve_length, neck, waist,
+      trouser_length, hips, bicep, thigh, verified_at, notes
+    ) VALUES (
+      ${measId},
+      ${userId},
+      ${cleanPhone},
+      ${cleanEmail},
+      ${normalized.unit || "in"},
+      ${normalized.chest ?? null},
+      ${normalized.shoulder ?? null},
+      ${normalized.sleeveLength ?? null},
+      ${normalized.neck ?? null},
+      ${normalized.waist ?? null},
+      ${normalized.trouserLength ?? null},
+      ${normalized.hips ?? null},
+      ${normalized.bicep ?? null},
+      ${normalized.thigh ?? null},
+      NOW(),
+      ${normalized.notes || null}
+    )
+    ON CONFLICT (user_id) DO UPDATE SET
+      customer_phone = COALESCE(EXCLUDED.customer_phone, measurements.customer_phone),
+      customer_email = COALESCE(EXCLUDED.customer_email, measurements.customer_email),
+      unit = EXCLUDED.unit,
+      chest = COALESCE(EXCLUDED.chest, measurements.chest),
+      shoulder = COALESCE(EXCLUDED.shoulder, measurements.shoulder),
+      sleeve_length = COALESCE(EXCLUDED.sleeve_length, measurements.sleeve_length),
+      neck = COALESCE(EXCLUDED.neck, measurements.neck),
+      waist = COALESCE(EXCLUDED.waist, measurements.waist),
+      trouser_length = COALESCE(EXCLUDED.trouser_length, measurements.trouser_length),
+      hips = COALESCE(EXCLUDED.hips, measurements.hips),
+      bicep = COALESCE(EXCLUDED.bicep, measurements.bicep),
+      thigh = COALESCE(EXCLUDED.thigh, measurements.thigh),
+      verified_at = NOW(),
+      notes = COALESCE(EXCLUDED.notes, measurements.notes),
+      updated_at = NOW();
+  `;
+
+  return {
+    name: cleanName || "",
+    phone: cleanPhone || "",
+    email: cleanEmail || "",
+    measurements: normalized,
+    lastMeasuredDate: formatIsoDateLabel(new Date()) || "",
+  };
+}

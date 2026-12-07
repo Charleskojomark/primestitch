@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useUser } from "@clerk/nextjs";
 import {
   Order,
   Design,
@@ -98,7 +99,14 @@ interface PrimeStitchContextType {
   createBooking: (booking: Partial<MeasurementBooking>) => MeasurementBooking;
   updateBooking: (id: string, updates: Partial<MeasurementBooking>) => void;
   createBulkRequest: (req: Partial<BulkOrderRequest>) => BulkOrderRequest;
-  saveCustomerMeasurements: (measurements: MeasurementSet) => void;
+  saveCustomerMeasurements: (
+    measurements: MeasurementSet,
+    meta?: { name?: string; phone?: string; email?: string; verifiedBy?: string }
+  ) => void;
+  lookupSavedProfile: (query: {
+    phone?: string;
+    email?: string;
+  }) => Promise<{ found: boolean; profile?: CustomerProfileState; message?: string }>;
   confirmOrderMeasurements: (orderId: string, measurements: MeasurementSet) => void;
   updateMediaAsset: (id: string, updates: Partial<MediaAsset>) => void;
   resetMediaAsset: (id: string) => void;
@@ -143,7 +151,30 @@ const DEFAULT_PROFILE: CustomerProfileState = {
 
 const PrimeStitchContext = createContext<PrimeStitchContextType | undefined>(undefined);
 
+function normalizePhoneTailClient(phone?: string): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 7) return null;
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
+export function hasSavedMeasurements(m?: MeasurementSet): boolean {
+  if (!m) return false;
+  return Boolean(
+    m.chest ||
+      m.shoulder ||
+      m.sleeveLength ||
+      m.neck ||
+      m.waist ||
+      m.trouserLength ||
+      m.hips ||
+      m.bicep ||
+      m.thigh
+  );
+}
+
 export function PrimeStitchProvider({ children }: { children: React.ReactNode }) {
+  const { isSignedIn, user } = useUser();
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [designs, setDesigns] = useState<Design[]>(INITIAL_DESIGNS);
   const [tailors, setTailors] = useState<Tailor[]>(INITIAL_TAILORS);
@@ -344,6 +375,41 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
     } catch (e) {}
   }, [customerProfile, isInitialized]);
 
+  // Automatically sync signed-in Clerk user's saved measurement profile from Neon DB
+  useEffect(() => {
+    if (!isInitialized || !isSignedIn || !user) return;
+
+    const clerkName = user.fullName || user.firstName || "";
+    const clerkEmail = user.primaryEmailAddress?.emailAddress || "";
+    const clerkPhone = user.primaryPhoneNumber?.phoneNumber || "";
+
+    setCustomerProfile((prev) => ({
+      ...prev,
+      name: prev.name || clerkName,
+      email: prev.email || clerkEmail,
+      phone: prev.phone || clerkPhone,
+    }));
+
+    const params = new URLSearchParams();
+    if (clerkEmail) params.set("email", clerkEmail);
+    if (clerkPhone) params.set("phone", clerkPhone);
+
+    fetch(`/api/measurements${params.toString() ? `?${params.toString()}` : ""}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.found && data.profile?.measurements) {
+          setCustomerProfile((prev) => ({
+            name: prev.name || data.profile.name || clerkName,
+            phone: prev.phone || data.profile.phone || clerkPhone,
+            email: prev.email || data.profile.email || clerkEmail,
+            savedMeasurements: data.profile.measurements,
+            lastMeasuredDate: data.profile.lastMeasuredDate || prev.lastMeasuredDate,
+          }));
+        }
+      })
+      .catch(() => {});
+  }, [isInitialized, isSignedIn, user]);
+
   const updateDraftOrder = (updates: Partial<DraftOrderState>) => {
     setDraftOrder((prev) => ({ ...prev, ...updates }));
   };
@@ -448,6 +514,25 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
         sessionFee: itemTotal >= 100000 ? 0 : 5000,
         notes: `Measurement booking for Order ${newId} (${newOrder.items[0].designName})`,
       });
+    }
+
+    // Also remember valid body measurements into the customer's Saved Fit Profile
+    if (hasSavedMeasurements(draftOrder.measurements)) {
+      saveCustomerMeasurements(draftOrder.measurements!, {
+        name: newOrder.customerName,
+        phone: newOrder.customerPhone,
+        email: newOrder.customerEmail,
+        verifiedBy: draftOrder.measurementMethod === "saved_profile"
+          ? draftOrder.measurements?.verifiedBy || "Saved Fit Profile"
+          : "Customer Order Entry",
+      });
+    } else if (newOrder.customerName || newOrder.customerPhone || newOrder.customerEmail) {
+      setCustomerProfile((prev) => ({
+        ...prev,
+        name: newOrder.customerName || prev.name,
+        phone: newOrder.customerPhone || prev.phone,
+        email: newOrder.customerEmail || prev.email,
+      }));
     }
 
     return newOrder;
@@ -588,9 +673,19 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
   };
 
   const updateBooking = (id: string, updates: Partial<MeasurementBooking>) => {
+    const matched = bookings.find((b) => b.id === id);
+
     setBookings((prev) =>
       prev.map((b) => (b.id === id ? { ...b, ...updates } : b))
     );
+
+    if (updates.recordedMeasurements && hasSavedMeasurements(updates.recordedMeasurements)) {
+      saveCustomerMeasurements(updates.recordedMeasurements, {
+        name: matched?.customerName,
+        phone: matched?.customerPhone,
+        verifiedBy: matched?.measurerName || "PrimeStitch Doorstep Measurer",
+      });
+    }
 
     // Persist booking update to Neon PostgreSQL cloud database
     fetch(`/api/bookings/${encodeURIComponent(id)}`, {
@@ -624,18 +719,160 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
     return newReq;
   };
 
-  const saveCustomerMeasurements = (measurements: MeasurementSet) => {
+  const saveCustomerMeasurements = (
+    measurements: MeasurementSet,
+    meta?: { name?: string; phone?: string; email?: string; verifiedBy?: string }
+  ) => {
+    const today = new Date().toISOString().split("T")[0];
+    const nextName = meta?.name?.trim() || customerProfile.name;
+    const nextPhone = meta?.phone?.trim() || customerProfile.phone;
+    const nextEmail = meta?.email?.trim() || customerProfile.email;
+    const mergedMeasurements: MeasurementSet = {
+      ...measurements,
+      recordedAt: measurements.recordedAt || today,
+      verifiedBy: meta?.verifiedBy || measurements.verifiedBy || "Customer Fit Profile",
+    };
+
     setCustomerProfile((prev) => ({
-      ...prev,
-      savedMeasurements: {
-        ...measurements,
-        recordedAt: new Date().toISOString().split("T")[0],
-      },
-      lastMeasuredDate: new Date().toISOString().split("T")[0],
+      name: nextName || prev.name,
+      phone: nextPhone || prev.phone,
+      email: nextEmail || prev.email,
+      savedMeasurements: mergedMeasurements,
+      lastMeasuredDate: mergedMeasurements.recordedAt || today,
     }));
+
+    if (nextPhone || nextEmail || isSignedIn) {
+      fetch("/api/measurements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: nextName,
+          phone: nextPhone,
+          email: nextEmail,
+          verifiedBy: mergedMeasurements.verifiedBy,
+          measurements: mergedMeasurements,
+        }),
+      }).catch(() => {});
+    }
   };
 
+  const lookupSavedProfile = useCallback(
+    async (query: { phone?: string; email?: string }) => {
+      const cleanPhone = query.phone?.trim() || "";
+      const cleanEmail = query.email?.trim().toLowerCase() || "";
+      const phoneTail = normalizePhoneTailClient(cleanPhone);
+
+      if (!phoneTail && !cleanEmail) {
+        return {
+          found: false,
+          message: "Enter the phone number or email used on your past order or fitting.",
+        };
+      }
+
+      // 1. Check live Neon PostgreSQL profile, bookings, and order records
+      try {
+        const params = new URLSearchParams();
+        if (cleanPhone) params.set("phone", cleanPhone);
+        if (cleanEmail) params.set("email", cleanEmail);
+
+        const res = await fetch(`/api/measurements?${params.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.found && data.profile?.measurements && hasSavedMeasurements(data.profile.measurements)) {
+            const loadedProfile: CustomerProfileState = {
+              name: data.profile.name || customerProfile.name || "Verified Client",
+              phone: data.profile.phone || cleanPhone || customerProfile.phone,
+              email: data.profile.email || cleanEmail || customerProfile.email,
+              savedMeasurements: data.profile.measurements,
+              lastMeasuredDate:
+                data.profile.lastMeasuredDate || data.profile.measurements.recordedAt || "",
+            };
+            setCustomerProfile(loadedProfile);
+            setDraftOrder((prev) => ({
+              ...prev,
+              measurementMethod: "saved_profile",
+              measurements: loadedProfile.savedMeasurements,
+              customerName: prev.customerName || loadedProfile.name,
+              customerPhone: prev.customerPhone || loadedProfile.phone,
+              customerEmail: prev.customerEmail || loadedProfile.email,
+            }));
+            return { found: true, profile: loadedProfile };
+          }
+        }
+      } catch {
+        // Fallback to local state lookup below
+      }
+
+      // 2. Fallback check against local hydrated bookings and orders
+      const matchedBooking = bookings.find(
+        (b) =>
+          hasSavedMeasurements(b.recordedMeasurements) &&
+          phoneTail &&
+          normalizePhoneTailClient(b.customerPhone) === phoneTail
+      );
+      if (matchedBooking?.recordedMeasurements) {
+        const loadedProfile: CustomerProfileState = {
+          name: matchedBooking.customerName || "Verified Client",
+          phone: matchedBooking.customerPhone || cleanPhone,
+          email: cleanEmail || customerProfile.email,
+          savedMeasurements: {
+            ...matchedBooking.recordedMeasurements,
+            recordedAt: matchedBooking.date,
+            verifiedBy: matchedBooking.measurerName || "PrimeStitch Doorstep Measurer",
+          },
+          lastMeasuredDate: matchedBooking.date,
+        };
+        setCustomerProfile(loadedProfile);
+        setDraftOrder((prev) => ({
+          ...prev,
+          measurementMethod: "saved_profile",
+          measurements: loadedProfile.savedMeasurements,
+          customerName: prev.customerName || loadedProfile.name,
+          customerPhone: prev.customerPhone || loadedProfile.phone,
+        }));
+        return { found: true, profile: loadedProfile };
+      }
+
+      const matchedOrder = orders.find((o) => {
+        const matchesEmail = cleanEmail && o.customerEmail?.toLowerCase() === cleanEmail;
+        const matchesPhone = phoneTail && normalizePhoneTailClient(o.customerPhone) === phoneTail;
+        return Boolean((matchesEmail || matchesPhone) && hasSavedMeasurements(o.items?.[0]?.measurements));
+      });
+      if (matchedOrder?.items?.[0]?.measurements) {
+        const m = matchedOrder.items[0].measurements;
+        const loadedProfile: CustomerProfileState = {
+          name: matchedOrder.customerName || "Verified Client",
+          phone: matchedOrder.customerPhone || cleanPhone,
+          email: matchedOrder.customerEmail || cleanEmail,
+          savedMeasurements: {
+            ...m,
+            recordedAt: m.recordedAt || matchedOrder.createdAt?.split("T")[0],
+            verifiedBy: m.verifiedBy || matchedOrder.assignedTailorName || "Previous Order Profile",
+          },
+          lastMeasuredDate: matchedOrder.createdAt?.split("T")[0] || "",
+        };
+        setCustomerProfile(loadedProfile);
+        setDraftOrder((prev) => ({
+          ...prev,
+          measurementMethod: "saved_profile",
+          measurements: loadedProfile.savedMeasurements,
+          customerName: prev.customerName || loadedProfile.name,
+          customerPhone: prev.customerPhone || loadedProfile.phone,
+          customerEmail: prev.customerEmail || loadedProfile.email,
+        }));
+        return { found: true, profile: loadedProfile };
+      }
+
+      return {
+        found: false,
+        message: "No saved measurements found for that phone or email yet.",
+      };
+    },
+    [bookings, orders, customerProfile.name, customerProfile.phone, customerProfile.email]
+  );
+
   const confirmOrderMeasurements = (orderId: string, measurements: MeasurementSet) => {
+    const targetOrder = orders.find((ord) => ord.id === orderId);
     const calc = calculateGuaranteedDelivery(7);
     setOrders((prev) =>
       prev.map((ord) => {
@@ -664,6 +901,15 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
         };
       })
     );
+
+    if (hasSavedMeasurements(measurements)) {
+      saveCustomerMeasurements(measurements, {
+        name: targetOrder?.customerName,
+        phone: targetOrder?.customerPhone,
+        email: targetOrder?.customerEmail,
+        verifiedBy: "Verified Fitting Confirmation",
+      });
+    }
   };
 
   const updateTailorEmail = (tailorId: string, email: string) => {
@@ -878,6 +1124,7 @@ export function PrimeStitchProvider({ children }: { children: React.ReactNode })
         updateBooking,
         createBulkRequest,
         saveCustomerMeasurements,
+        lookupSavedProfile,
         confirmOrderMeasurements,
         updateMediaAsset,
         resetMediaAsset,

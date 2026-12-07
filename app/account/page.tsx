@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePrimeStitch } from "@/lib/store";
+import { usePrimeStitch, hasSavedMeasurements } from "@/lib/store";
 import { formatNaira, formatDate } from "@/lib/utils";
 import {
   User,
@@ -15,6 +15,8 @@ import {
   ArrowRight,
   ShieldCheck,
   Package,
+  Search,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -22,9 +24,27 @@ import { Card } from "@/components/ui/Card";
 import { SignInButton, SignUpButton, SignedIn, SignedOut, UserButton, useUser } from "@clerk/nextjs";
 
 export default function CustomerAccountPage() {
-  const { customerProfile, orders, updateDraftOrder, resetAllToSeed } = usePrimeStitch();
+  const { customerProfile, orders, updateDraftOrder, lookupSavedProfile } = usePrimeStitch();
 
   const [activeTab, setActiveTab] = useState<"measurements" | "orders">("measurements");
+  const [lookupInput, setLookupInput] = useState("");
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [lookupMsg, setLookupMsg] = useState<string | null>(null);
+  const hasProfile = hasSavedMeasurements(customerProfile.savedMeasurements);
+  const profileUnit = customerProfile.savedMeasurements?.unit || "in";
+
+  const handleAccountLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = lookupInput.trim();
+    if (!raw) return;
+    setIsLookingUp(true);
+    setLookupMsg(null);
+    const res = await lookupSavedProfile(raw.includes("@") ? { email: raw } : { phone: raw });
+    setIsLookingUp(false);
+    if (!res.found) {
+      setLookupMsg(res.message || "No saved measurements found for that phone or email.");
+    }
+  };
 
   // Check if last measured is older than 6 months
   const diffMonths = customerProfile.lastMeasuredDate
@@ -178,7 +198,7 @@ export default function CustomerAccountPage() {
                 Active Anatomic Specification
               </span>
               <h3 className="text-lg font-bold font-display text-primary">
-                Precision Measurements (Inches)
+                Precision Measurements ({profileUnit === "cm" ? "Centimeters" : "Inches"})
               </h3>
             </div>
             {customerProfile.savedMeasurements.recordedAt && (
@@ -189,7 +209,7 @@ export default function CustomerAccountPage() {
             )}
           </div>
 
-          {!customerProfile.savedMeasurements.chest ? (
+          {!hasProfile ? (
             <div className="py-8 text-center space-y-4">
               <div className="w-12 h-12 mx-auto rounded-full bg-surface-muted flex items-center justify-center border border-border-subtle">
                 <Ruler className="w-6 h-6 text-text-muted/60" />
@@ -197,9 +217,28 @@ export default function CustomerAccountPage() {
               <div className="space-y-1 max-w-md mx-auto">
                 <h4 className="font-bold text-primary text-sm font-display">No Saved Measurements Yet</h4>
                 <p className="text-xs text-text-muted">
-                  Your body measurements are recorded and locked whenever you place a made-to-measure order or book a doorstep fitting session.
+                  Your body measurements are saved automatically whenever you place a custom order or complete a doorstep fitting.
                 </p>
               </div>
+              <form onSubmit={handleAccountLookup} className="max-w-md mx-auto flex flex-col sm:flex-row gap-2 pt-1">
+                <input
+                  type="text"
+                  value={lookupInput}
+                  onChange={(e) => setLookupInput(e.target.value)}
+                  placeholder="Already ordered? Phone or email"
+                  className="flex-1 h-10 px-3 text-xs font-mono border border-border-seam rounded-sm bg-surface"
+                />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  disabled={isLookingUp}
+                  leftIcon={isLookingUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                >
+                  {isLookingUp ? "Checking..." : "Find My Fit"}
+                </Button>
+              </form>
+              {lookupMsg && <p className="text-xs text-error font-mono">{lookupMsg}</p>}
               <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
                 <Link href="/designs">
                   <Button size="sm">
@@ -225,11 +264,12 @@ export default function CustomerAccountPage() {
                   { label: "Trouser Outseam", val: customerProfile.savedMeasurements.trouserLength },
                   { label: "Hips Circumference", val: customerProfile.savedMeasurements.hips },
                   { label: "Bicep", val: customerProfile.savedMeasurements.bicep },
+                  { label: "Thigh", val: customerProfile.savedMeasurements.thigh },
                 ].filter((m) => m.val !== undefined).map((m, i) => (
                   <div key={i} className="p-3 bg-surface-muted rounded-sm border border-border-subtle space-y-1">
                     <span className="text-[10px] text-text-muted uppercase block">{m.label}</span>
                     <span className="text-base font-bold text-primary tabular-nums">
-                      {m.val} in
+                      {m.val} {profileUnit}
                     </span>
                   </div>
                 ))}
