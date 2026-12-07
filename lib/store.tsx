@@ -120,7 +120,7 @@ const STORAGE_KEY_DRAFT = "primestitch_draft_order_v2";
 const STORAGE_KEY_PROFILE = "primestitch_customer_profile_v2";
 const STORAGE_KEY_STAFF = "primestitch_staff_session_v2";
 const STORAGE_KEY_MEDIA = "primestitch_media_assets_v2";
-const STORAGE_KEY_DESIGNS = "primestitch_designs_v3";
+const STORAGE_KEY_DESIGNS = "primestitch_designs_v4";
 const STORAGE_KEY_TAILORS = "primestitch_tailors_v2";
 const STORAGE_KEY_MEASURERS = "primestitch_measurers_v2";
 
