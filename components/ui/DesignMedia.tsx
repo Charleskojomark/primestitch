@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { PlaceholderImage, AspectRatio } from "@/components/ui/PlaceholderImage";
-import { cn } from "@/lib/utils";
+import { cn, optimizeCloudinaryImage, optimizeCloudinaryVideo } from "@/lib/utils";
 
 interface DesignMediaProps {
   src?: string;
@@ -19,8 +19,8 @@ interface DesignMediaProps {
 }
 
 /**
- * Renders garment photography or an automatically playing, strictly muted video
- * reel whenever the card or player is active (in viewport, hovered, or focused).
+ * Renders compressed garment photography or an automatically playing, strictly
+ * muted video reel whenever active (in viewport, hovered, or detail view).
  */
 export function DesignMedia({
   src,
@@ -37,10 +37,13 @@ export function DesignMedia({
 }: DesignMediaProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isActive, setIsActive] = useState(controls);
+  const [isActive, setIsActive] = useState(controls || priority);
+
+  const optimizedPoster = optimizeCloudinaryImage(src, priority ? 1080 : 720);
+  const optimizedVideo = optimizeCloudinaryVideo(videoUrl);
 
   useEffect(() => {
-    if (!videoUrl) return;
+    if (!optimizedVideo) return;
     if (controls) {
       setIsActive(true);
       return;
@@ -64,11 +67,11 @@ export function DesignMedia({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [videoUrl, controls]);
+  }, [optimizedVideo, controls]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !videoUrl) return;
+    if (!video || !optimizedVideo) return;
 
     // Enforce muted state imperatively so Safari/Chrome allow silent autoplay
     video.defaultMuted = true;
@@ -84,9 +87,9 @@ export function DesignMedia({
     } else {
       video.pause();
     }
-  }, [isActive, videoUrl]);
+  }, [isActive, optimizedVideo]);
 
-  if (!videoUrl) {
+  if (!optimizedVideo) {
     return (
       <PlaceholderImage
         src={src}
@@ -126,14 +129,14 @@ export function DesignMedia({
       />
       <video
         ref={videoRef}
-        src={videoUrl}
-        poster={src}
+        src={isActive || controls ? optimizedVideo : undefined}
+        poster={optimizedPoster}
         autoPlay
         muted
         loop
         playsInline
         controls={controls}
-        preload={priority || controls ? "auto" : "metadata"}
+        preload={controls || priority ? "auto" : "none"}
         aria-label={alt}
         className={cn(
           "absolute inset-0 w-full h-full object-cover transition-transform duration-300",

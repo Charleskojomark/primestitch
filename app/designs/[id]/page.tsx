@@ -14,7 +14,6 @@ import {
   Sparkles,
   ShoppingBag,
   Film,
-  Camera,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -42,12 +41,8 @@ export default function DesignDetailPage() {
   );
   const [quantity, setQuantity] = useState<number>(1);
   
-  // Determine media presence — default to video when design includes a drape reel
+  // Show video straightaway whenever the design includes a drape reel
   const hasVideo = Boolean(design.videoUrl);
-  const hasPhoto = Boolean(design.heroImage && !design.heroImage.endsWith(".mp4") && design.heroImage !== design.videoUrl);
-  const [mediaView, setMediaView] = useState<"photo" | "video">(() =>
-    hasVideo ? "video" : "photo"
-  );
 
   const selectedFabric =
     fabrics.find((f) => f.id === selectedFabricId) || fabrics[0];
@@ -91,39 +86,8 @@ export default function DesignDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Left Column: Image/Video Gallery & Fabric details */}
         <div className="lg:col-span-6 space-y-4">
-          {/* Media view toggles if both photo and video exist */}
-          {hasPhoto && hasVideo && (
-            <div className="flex items-center gap-2 font-mono text-xs">
-              <button
-                type="button"
-                onClick={() => setMediaView("photo")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm border transition-colors ${
-                  mediaView === "photo"
-                    ? "bg-primary text-white border-primary font-bold shadow-subtle"
-                    : "bg-surface-card text-on-surface border-border-seam hover:bg-surface-muted"
-                }`}
-              >
-                <Camera className="w-3.5 h-3.5" />
-                <span>Garment Photos</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMediaView("video")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm border transition-colors ${
-                  mediaView === "video"
-                    ? "bg-accent-tape text-primary border-accent-tape font-bold shadow-subtle"
-                    : "bg-surface-card text-on-surface border-border-seam hover:bg-surface-muted"
-                }`}
-              >
-                <Film className="w-3.5 h-3.5 text-primary" />
-                <span>360° Video Drape Reel</span>
-              </button>
-            </div>
-          )}
-
-          {/* If video only, show dedicated lookbook indicator */}
-          {!hasPhoto && hasVideo && (
+          {/* Dedicated video indicator when design has a lookbook reel */}
+          {hasVideo && (
             <div className="flex items-center gap-2 font-mono text-xs">
               <Badge variant="brass" size="sm" className="flex items-center gap-1.5 py-1 px-2.5">
                 <Film className="w-3.5 h-3.5" />
@@ -133,7 +97,7 @@ export default function DesignDetailPage() {
           )}
 
           <div className="relative">
-            {(mediaView === "video" || !hasPhoto) && design.videoUrl ? (
+            {hasVideo && design.videoUrl ? (
               <div className="rounded-md border border-border-seam shadow-card overflow-hidden relative">
                 <DesignMedia
                   src={design.heroImage}

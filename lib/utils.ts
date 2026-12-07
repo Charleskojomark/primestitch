@@ -38,3 +38,38 @@ export function formatDate(dateStr: string | Date, includeTime = false): string 
 
   return `${dateFormatted} • ${timeFormatted} WAT`;
 }
+
+/**
+ * Rewrite Cloudinary image/poster URLs to serve compressed WebP/AVIF at capped width
+ */
+export function optimizeCloudinaryImage(url?: string, maxWidth = 720): string | undefined {
+  if (!url) return url;
+  if (
+    url.includes("res.cloudinary.com/") &&
+    url.includes("/upload/") &&
+    !url.includes("/upload/f_") &&
+    !url.includes("/upload/c_")
+  ) {
+    return url.replace("/upload/", `/upload/f_auto,q_auto:good,c_limit,w_${maxWidth}/`);
+  }
+  return url;
+}
+
+/**
+ * Rewrite Cloudinary video URLs for fast adaptive streaming & lower bitrate
+ */
+export function optimizeCloudinaryVideo(url?: string): string | undefined {
+  if (!url) return url;
+  if (
+    url.includes("res.cloudinary.com/") &&
+    url.includes("/video/upload/") &&
+    !url.includes("/video/upload/f_") &&
+    !url.includes("/video/upload/vc_")
+  ) {
+    return url.replace(
+      "/video/upload/",
+      "/video/upload/f_auto,q_auto:good,vc_auto,c_limit,w_720/"
+    );
+  }
+  return url;
+}

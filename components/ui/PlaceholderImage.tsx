@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Scissors, User, Camera, Layers, Shirt } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, optimizeCloudinaryImage } from "@/lib/utils";
 
 export type AspectRatio = "3/4" | "1/1" | "16/9" | "4/3" | "custom";
 
@@ -49,6 +49,7 @@ export function PlaceholderImage({
   priority = false,
   ...props
 }: PlaceholderImageProps) {
+  const optimizedSrc = optimizeCloudinaryImage(src, priority ? 1080 : 720);
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -66,7 +67,7 @@ export function PlaceholderImage({
     } else {
       setIsLoaded(false);
     }
-  }, [src]);
+  }, [optimizedSrc]);
 
   const CategoryIcon =
     category === "avatar"
@@ -102,7 +103,7 @@ export function PlaceholderImage({
       {...props}
     >
       {/* Tailoring Placeholder Layer underneath while image loads or on error */}
-      {(!src || hasError || !isLoaded) && (
+      {(!optimizedSrc || hasError || !isLoaded) && (
         <div
           className={cn(
             "absolute inset-0 w-full h-full flex flex-col items-center justify-center p-4 text-center bg-surface-muted border-2 border-dashed border-border-seam transition-opacity",
@@ -137,10 +138,10 @@ export function PlaceholderImage({
       )}
 
       {/* Actual Image layered cleanly on top */}
-      {src && !hasError ? (
+      {optimizedSrc && !hasError ? (
         <img
           ref={imgRef}
-          src={src}
+          src={optimizedSrc}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
