@@ -368,7 +368,7 @@ export default function HomePage() {
           </div>
           <Link href="/designs">
             <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-4 h-4" />}>
-              View All 8 Designs
+              View All {designs.length} Designs
             </Button>
           </Link>
         </div>

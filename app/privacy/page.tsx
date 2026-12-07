@@ -1,16 +1,18 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Lock, ShieldCheck, Eye, Database, ArrowLeft, Mail, Phone } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | PrimeStitch Custom Made Wear Atelier",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Privacy Policy",
   description:
     "PrimeStitch Privacy Policy: How we protect your anatomical body measurements, contact details, payment information, and digital fit profile under the Nigeria Data Protection Act (NDPA).",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPolicyPage() {
   return (
@@ -38,7 +40,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy & Data Protection
         </h1>
         <p className="text-sm sm:text-base text-text-muted leading-relaxed">
-          PrimeStitch by Favvybillionz Luxe ("PrimeStitch", "we", "our") is committed to protecting your privacy, anatomical measurements, and personal data in strict compliance with the <strong>Nigeria Data Protection Act (NDPA) 2023</strong> and international data protection standards.
+          PrimeStitch by Favvybillionz Luxe (CAC Business Registration No. <strong>10053201</strong>) (&ldquo;PrimeStitch&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;) is committed to protecting your privacy, anatomical measurements, and personal data in strict compliance with the <strong>Nigeria Data Protection Act (NDPA) 2023</strong> and international data protection standards.
         </p>
       </div>
 
@@ -164,6 +166,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <div className="p-4 bg-surface-muted rounded-sm space-y-2 text-xs font-mono">
             <div><strong>Entity:</strong> PrimeStitch by Favvybillionz Luxe</div>
+            <div><strong>CAC Business Registration No.:</strong> 10053201</div>
             <div><strong>Location:</strong> Aba, Abia State, Nigeria</div>
             <div><strong>Email:</strong> primestitch@favvybillionz.studio</div>
             <div><strong>WhatsApp &amp; Phone:</strong> +234 916 330 3395 / +234 708 236 7382</div>

@@ -109,7 +109,7 @@ export function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 font-mono gap-3">
           <div>
-            &copy; {new Date().getFullYear()} PrimeStitch by Favvybillionz Luxe. All rights reserved.
+            &copy; {new Date().getFullYear()} PrimeStitch by Favvybillionz Luxe (CAC Reg. No. 10053201). All rights reserved.
           </div>
           <div className="flex items-center gap-4">
             <Link href="/terms" className="hover:text-accent-tape transition-colors">

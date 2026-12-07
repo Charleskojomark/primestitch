@@ -30,7 +30,7 @@ export default function DesignsPage() {
           <Badge variant="tape" size="sm">
             Custom Made Portfolio
           </Badge>
-          <span className="text-xs font-mono text-text-muted">8 SIGNATURE PATTERNS · ABA ATELIER</span>
+          <span className="text-xs font-mono text-text-muted">{designs.length} SIGNATURE PATTERNS · ABA ATELIER</span>
         </div>
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-primary tracking-tight">
           Made-to-Measure Garment Catalogue

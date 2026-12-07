@@ -1,16 +1,18 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ShieldCheck, Clock, Scissors, ArrowLeft, CheckCircle, Scale, AlertCircle } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | PrimeStitch Custom Made Wear Atelier",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Terms of Service",
   description:
     "PrimeStitch Terms of Service: Locked delivery date guarantees, 60/40 payment terms, measurement intake standards, fit guarantee, and Nigerian tailoring policies.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
@@ -38,7 +40,7 @@ export default function TermsPage() {
           Terms of Service & Craft Guarantee
         </h1>
         <p className="text-sm sm:text-base text-text-muted leading-relaxed">
-          Welcome to PrimeStitch by Favvybillionz Luxe. By commissioning custom made garments or accessing our 9-stage tracking platform, you enter into a legally binding agreement governed by Nigerian law and the operational terms below.
+          Welcome to PrimeStitch by Favvybillionz Luxe (CAC Business Registration No. <strong>10053201</strong>). By commissioning custom made garments or accessing our 9-stage tracking platform, you enter into a legally binding agreement governed by Nigerian law and the operational terms below.
         </p>
       </div>
 
