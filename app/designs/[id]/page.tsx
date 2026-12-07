@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { DeliveryBanner } from "@/components/ui/DeliveryBanner";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { DesignMedia } from "@/components/ui/DesignMedia";
 import { INITIAL_DESIGNS } from "@/lib/data";
 
 export default function DesignDetailPage() {
@@ -41,11 +42,11 @@ export default function DesignDetailPage() {
   );
   const [quantity, setQuantity] = useState<number>(1);
   
-  // Determine media presence
+  // Determine media presence — default to video when design includes a drape reel
   const hasVideo = Boolean(design.videoUrl);
   const hasPhoto = Boolean(design.heroImage && !design.heroImage.endsWith(".mp4") && design.heroImage !== design.videoUrl);
-  const [mediaView, setMediaView] = useState<"photo" | "video">(() => 
-    hasVideo && !hasPhoto ? "video" : "photo"
+  const [mediaView, setMediaView] = useState<"photo" | "video">(() =>
+    hasVideo ? "video" : "photo"
   );
 
   const selectedFabric =
@@ -133,16 +134,18 @@ export default function DesignDetailPage() {
 
           <div className="relative">
             {(mediaView === "video" || !hasPhoto) && design.videoUrl ? (
-              <div className="rounded-md border border-border-seam shadow-card bg-black overflow-hidden aspect-[3/4] flex items-center justify-center relative">
-                <video
-                  src={design.videoUrl}
+              <div className="rounded-md border border-border-seam shadow-card overflow-hidden relative">
+                <DesignMedia
+                  src={design.heroImage}
+                  videoUrl={design.videoUrl}
+                  alt={design.imageAlt || `${design.name} 360-degree atelier video lookbook`}
+                  aspectRatio="3/4"
+                  label={design.name}
                   controls
-                  autoPlay
-                  loop
-                  playsInline
-                  className="w-full h-full object-cover"
+                  priority
+                  className="w-full"
                 />
-                <div className="absolute top-4 left-4 z-10 pointer-events-none">
+                <div className="absolute top-4 right-4 z-10 pointer-events-none">
                   <Badge variant="tape" size="sm">
                     360° Drape Reel
                   </Badge>
@@ -157,6 +160,7 @@ export default function DesignDetailPage() {
                 dimensionsBadge={design.imageDimensions || "1200 × 1600 px (3:4)"}
                 category="garment"
                 showBadge
+                priority
                 className="rounded-md border border-border-seam shadow-card"
               />
             )}

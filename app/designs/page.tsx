@@ -8,7 +8,7 @@ import { Layers, Filter, Clock, ArrowRight, ShieldCheck, Film } from "lucide-rea
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { DesignMedia } from "@/components/ui/DesignMedia";
 import { Logo } from "@/components/ui/Logo";
 
 export default function DesignsPage() {
@@ -105,16 +105,17 @@ export default function DesignsPage() {
               className="flex flex-col justify-between group overflow-hidden bg-surface-card hover:border-primary transition-all shadow-card"
             >
               <div>
-                {/* Image Container with category pill and guarantee banner */}
+                {/* Image / Active Muted Video Container */}
                 <div className="relative">
-                  <PlaceholderImage
+                  <DesignMedia
                     src={design.heroImage}
+                    videoUrl={design.videoUrl}
                     alt={design.imageAlt || `${design.name} custom made garment silhouette`}
                     aspectRatio="3/4"
                     label={design.name}
                     dimensionsBadge={design.imageDimensions || "1200 × 1600 px (3:4)"}
-                    category="garment"
                     showBadge
+                    priority={Boolean(design.featured)}
                     imageClassName="group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute top-2.5 left-2.5 z-10">

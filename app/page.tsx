@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent } from "@/components/ui/Card";
 import { DeliveryBanner } from "@/components/ui/DeliveryBanner";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { DesignMedia } from "@/components/ui/DesignMedia";
 import { STAGES } from "@/lib/types";
 
 export default function HomePage() {
@@ -380,14 +380,15 @@ export default function HomePage() {
               <div>
                 {/* Image Container with tape tag */}
                 <div className="relative">
-                  <PlaceholderImage
+                  <DesignMedia
                     src={design.heroImage}
+                    videoUrl={design.videoUrl}
                     alt={design.imageAlt || `${design.name} custom made garment silhouette`}
                     aspectRatio="3/4"
                     label={design.name}
                     dimensionsBadge={design.imageDimensions || "1200 × 1600 px (3:4)"}
-                    category="garment"
                     showBadge
+                    priority
                     imageClassName="group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute top-2 left-2 z-10">

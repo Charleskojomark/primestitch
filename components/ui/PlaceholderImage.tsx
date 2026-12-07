@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Scissors, User, Camera, Layers, Shirt, Image as ImageIcon } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Scissors, User, Camera, Layers, Shirt } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type AspectRatio = "3/4" | "1/1" | "16/9" | "4/3" | "custom";
@@ -46,18 +46,28 @@ export function PlaceholderImage({
   className,
   imageClassName,
   showBadge = false,
+  priority = false,
   ...props
 }: PlaceholderImageProps) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
-  // Reset load/error state if src changes dynamically (e.g. in Admin Media Manager)
-  React.useEffect(() => {
+  // Sync load/error state if src changes or browser already cached the image before hydration
+  useEffect(() => {
     setHasError(false);
-    setIsLoaded(false);
+    const img = imgRef.current;
+    if (img && img.complete) {
+      if (img.naturalWidth > 0) {
+        setIsLoaded(true);
+      } else {
+        setIsLoaded(false);
+      }
+    } else {
+      setIsLoaded(false);
+    }
   }, [src]);
 
-  // Pick suitable category icon
   const CategoryIcon =
     category === "avatar"
       ? User
@@ -76,7 +86,7 @@ export function PlaceholderImage({
       : aspectRatio === "1/1"
       ? "600 × 600 px (1:1)"
       : aspectRatio === "16/9"
-      ? "1600 × 900 px (16:9)"
+      ? "1600 × 900 px (16/9)"
       : "800 × 600 px (4:3)");
 
   const isFullRound = rounded === "full";
@@ -91,35 +101,16 @@ export function PlaceholderImage({
       )}
       {...props}
     >
-      {/* Actual Image if valid source exists & has not errored */}
-      {src && !hasError ? (
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          onLoad={() => setIsLoaded(true)}
-          onError={() => setHasError(true)}
-          className={cn(
-            "w-full h-full object-cover transition-transform duration-300",
-            !isLoaded && "opacity-0",
-            isLoaded && "opacity-100",
-            imageClassName
-          )}
-        />
-      ) : null}
-
-      {/* Custom Made Tailoring Placeholder Slot (Renders while loading, if error, or if no src provided) */}
+      {/* Tailoring Placeholder Layer underneath while image loads or on error */}
       {(!src || hasError || !isLoaded) && (
         <div
           className={cn(
-            "w-full h-full flex flex-col items-center justify-center p-4 text-center bg-surface-muted border-2 border-dashed border-border-seam transition-opacity",
-            src && !hasError && isLoaded ? "hidden" : "flex",
+            "absolute inset-0 w-full h-full flex flex-col items-center justify-center p-4 text-center bg-surface-muted border-2 border-dashed border-border-seam transition-opacity",
             isFullRound ? "p-1" : "p-4"
           )}
           aria-label={alt}
           role="img"
         >
-          {/* Subtle Basting / Tailoring Motif */}
           <div className="flex flex-col items-center justify-center gap-1.5 max-w-[90%]">
             <div
               className={cn(
@@ -145,7 +136,25 @@ export function PlaceholderImage({
         </div>
       )}
 
-      {/* Optional Corner Dimensions Badge (Visible on hover or if showBadge is true) */}
+      {/* Actual Image layered cleanly on top */}
+      {src && !hasError ? (
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          onLoad={() => setIsLoaded(true)}
+          onError={() => setHasError(true)}
+          className={cn(
+            "absolute inset-0 w-full h-full object-cover transition-all duration-300",
+            !isLoaded ? "opacity-0" : "opacity-100",
+            imageClassName
+          )}
+        />
+      ) : null}
+
+      {/* Optional Corner Dimensions Badge */}
       {showBadge && !isFullRound && (
         <div className="absolute bottom-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-primary/90 text-white px-2 py-0.5 rounded-sm text-[10px] font-mono tracking-wider shadow-subtle pointer-events-none">
           {defaultDimensions}
@@ -154,4 +163,3 @@ export function PlaceholderImage({
     </div>
   );
 }
-

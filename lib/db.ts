@@ -351,7 +351,7 @@ export async function getStaff() {
 // DESIGNS (Garment Lookbook Catalog synced with Cloudinary & Neon DB)
 export async function getDesigns() {
   const rows = await sql`
-    SELECT * FROM designs ORDER BY created_at DESC;
+    SELECT * FROM designs ORDER BY updated_at DESC, created_at DESC;
   `;
 
   return rows.map((d: any) => ({
